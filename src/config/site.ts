@@ -9,6 +9,7 @@ import {
 	TelescopeIcon,
 	TrendingUpIcon,
 	User,
+	UsersIcon,
 } from "lucide-react"
 
 import { pages } from "@/config/pages"
@@ -151,6 +152,12 @@ const library = {
 			href: "/lists",
 			icon: StarIcon,
 			description: "Ranked and unranked collections you curate.",
+		},
+		{
+			title: "Friends",
+			href: "/friends",
+			icon: UsersIcon,
+			description: "Follow friends and see how well your tastes match.",
 		},
 		{
 			title: "Profile & stats",

@@ -6,5 +6,6 @@ export const toUnits = (stars: number) => Math.round(stars * 2)
 export function starString(units?: number | null) {
 	if (!units) return ""
 	const full = Math.floor(units / 2)
+	if (full === 0) return "½★"
 	return "★".repeat(full) + (units % 2 ? "½" : "")
 }

@@ -1,24 +1,23 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { cn } from "@/lib/utils"
 import { starString } from "@/lib/rating"
 import { getDiaryYears } from "@/server/library/queries"
-import {
-	criticType,
-	getRecap,
-	MONTH_NAMES,
-	type RecapFilm,
-} from "@/server/library/recap"
+import { criticType, getRecap, MONTH_NAMES } from "@/server/library/recap"
 import { requireUserId } from "@/server/library/session"
 import { BadgeGrid } from "@/components/library/badge-grid"
 import { Columns, RankBars } from "@/components/library/bars"
 import { RecapShare } from "@/components/library/recap-share"
 import { Section } from "@/components/library/section"
+import {
+	FilmTile,
+	PosterRow,
+	StatGrid,
+	StatTile,
+} from "@/components/library/tiles"
 import { PageHeader } from "@/components/page-header"
-import { tmdbImage } from "@/tmdb/utils"
 
 const dayFmt = new Intl.DateTimeFormat("en-GB", {
 	day: "numeric",
@@ -37,72 +36,6 @@ export async function generateMetadata({
 }: PageProps<"/recap/[year]">): Promise<Metadata> {
 	const { year } = await params
 	return { title: `${year} in review` }
-}
-
-function Poster({
-	film,
-	size = "w185",
-	className,
-}: {
-	film: RecapFilm
-	size?: "w185" | "w500"
-	className?: string
-}) {
-	return (
-		<div
-			className={cn("relative aspect-poster overflow-hidden bg-muted", className)}
-		>
-			{film.posterPath && (
-				<Image
-					src={tmdbImage.poster(film.posterPath, size)}
-					alt={film.title}
-					fill
-					unoptimized
-					className="object-cover"
-				/>
-			)}
-		</div>
-	)
-}
-
-function FilmFact({
-	label,
-	film,
-	note,
-}: {
-	label: string
-	film: RecapFilm | null
-	note?: string
-}) {
-	if (!film) return null
-	return (
-		<Link
-			href={`/movie/${film.id}`}
-			className="group flex items-center gap-4 bg-muted/50 p-3 transition-colors hover:bg-muted"
-		>
-			<Poster film={film} className="w-14 shrink-0" />
-			<div className="min-w-0">
-				<p className="label-caps text-muted-foreground">{label}</p>
-				<p className="mt-1 truncate font-medium group-hover:text-primary">
-					{film.title}
-				</p>
-				<p className="text-sm text-muted-foreground tabular-nums">
-					{[film.year, note].filter(Boolean).join(" · ")}
-				</p>
-			</div>
-		</Link>
-	)
-}
-
-function Fact({ value, label }: { value: React.ReactNode; label: string }) {
-	return (
-		<div className="flex flex-col-reverse gap-1 bg-muted/50 px-4 py-4">
-			<dt className="truncate text-sm text-muted-foreground">{label}</dt>
-			<dd className="text-2xl font-semibold tracking-tight tabular-nums">
-				{value}
-			</dd>
-		</div>
-	)
 }
 
 export default async function RecapPage({
@@ -215,11 +148,11 @@ export default async function RecapPage({
 			/>
 
 			<div className="container space-y-16 pt-12">
-				<dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+				<StatGrid className="sm:grid-cols-4 lg:grid-cols-7">
 					{stats.map((s) => (
-						<Fact key={s.label} value={s.value} label={s.label} />
+						<StatTile key={s.label} value={s.value} label={s.label} />
 					))}
-				</dl>
+				</StatGrid>
 
 				{recap.topRated.length > 0 && (
 					<Section
@@ -227,22 +160,17 @@ export default async function RecapPage({
 						title="Your top films"
 						aside={`Your highest-rated films of ${year}.`}
 					>
-						<ol className="grid grid-cols-3 gap-4 sm:grid-cols-5">
-							{recap.topRated.map((f, n) => (
-								<li key={f.id}>
-									<Link href={`/movie/${f.id}`} className="group block">
-										<Poster film={f} size="w500" />
-										<p className="mt-2 label-caps text-primary tabular-nums">
-											{String(n + 1).padStart(2, "0")}
-										</p>
-										<p className="truncate text-sm font-medium group-hover:text-primary">
-											{f.title}
-										</p>
-										<p className="text-sm text-primary">{starString(f.rating)}</p>
-									</Link>
-								</li>
-							))}
-						</ol>
+						<PosterRow
+							films={recap.topRated}
+							ranked
+							caption={(f) => (
+								<p className="text-sm text-primary">
+									{starString(
+										recap.topRated.find((t) => t.id === f.id)?.rating
+									)}
+								</p>
+							)}
+						/>
 					</Section>
 				)}
 
@@ -262,13 +190,13 @@ export default async function RecapPage({
 						}))}
 						label={`Films logged per month in ${year}`}
 					/>
-					<dl className="mt-8 grid grid-cols-2 gap-2 md:grid-cols-4">
-						<Fact
+					<StatGrid className="mt-8 md:grid-cols-4">
+						<StatTile
 							value={recap.busiestMonth?.count ?? 0}
 							label={`In ${recap.busiestMonth?.name ?? "—"}`}
 						/>
-						<Fact value={recap.favouriteDay ?? "—"} label="Favourite day" />
-						<Fact
+						<StatTile value={recap.favouriteDay ?? "—"} label="Favourite day" />
+						<StatTile
 							value={recap.biggestDay?.count ?? 0}
 							label={
 								recap.biggestDay
@@ -276,11 +204,11 @@ export default async function RecapPage({
 									: "Biggest day"
 							}
 						/>
-						<Fact
+						<StatTile
 							value={`${recap.streak} ${recap.streak === 1 ? "day" : "days"}`}
 							label="Longest streak"
 						/>
-					</dl>
+					</StatGrid>
 				</Section>
 
 				<Section index={next()} title="Taste">
@@ -320,7 +248,7 @@ export default async function RecapPage({
 						aside="Where you parted ways with the crowd."
 					>
 						<div className="grid gap-2 md:grid-cols-2">
-							<FilmFact
+							<FilmTile
 								label="You loved it more than most"
 								film={recap.hotTake}
 								note={
@@ -329,7 +257,7 @@ export default async function RecapPage({
 										: undefined
 								}
 							/>
-							<FilmFact
+							<FilmTile
 								label="Everyone else liked it more"
 								film={recap.coldTake}
 								note={
@@ -344,19 +272,21 @@ export default async function RecapPage({
 
 				<Section index={next()} title="Records">
 					<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-						<FilmFact label="First film of the year" film={recap.first} />
-						<FilmFact label="Last film so far" film={recap.last} />
-						<FilmFact label="Oldest film" film={recap.oldest} />
-						<FilmFact label="Newest film" film={recap.newest} />
-						<FilmFact
+						<FilmTile label="First film of the year" film={recap.first} />
+						<FilmTile label="Last film so far" film={recap.last} />
+						<FilmTile label="Oldest film" film={recap.oldest} />
+						<FilmTile label="Newest film" film={recap.newest} />
+						<FilmTile
 							label="Longest film"
 							film={recap.longest}
 							note={recap.longest ? `${recap.longest.runtime} min` : undefined}
 						/>
-						<FilmFact
+						<FilmTile
 							label="Shortest film"
 							film={recap.shortest}
-							note={recap.shortest ? `${recap.shortest.runtime} min` : undefined}
+							note={
+								recap.shortest ? `${recap.shortest.runtime} min` : undefined
+							}
 						/>
 					</div>
 				</Section>

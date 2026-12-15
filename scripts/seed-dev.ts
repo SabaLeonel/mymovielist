@@ -6,7 +6,8 @@
  *
  * Reads DATABASE_URL from .env.development.local and the TMDB token from
  * .env.local. Refuses to run against any database that isn't on localhost.
- * Re-running replaces that user's diary, films, favourites and watchlist.
+ * Re-running replaces that user's diary, films, favourites and watchlist,
+ * and recreates four friends (Maya, Tom, Ines, Sam @example.test).
  */
 import { config as loadEnv } from "dotenv"
 import { PrismaPg } from "@prisma/adapter-pg"
@@ -125,8 +126,9 @@ function datesFor(year: number, count: number, until: Date) {
 	const end = Math.min(until.getTime(), day(year, 11, 31).getTime())
 	const start = day(year, 0, 1).getTime()
 	const span = Math.floor((end - start) / 86_400_000)
-	const dates = Array.from({ length: count - 12 }, () =>
-		new Date(start + rand(span + 1) * 86_400_000)
+	const dates = Array.from(
+		{ length: count - 12 },
+		() => new Date(start + rand(span + 1) * 86_400_000)
 	)
 	const marathon = new Date(start + rand(span - 10) * 86_400_000)
 	dates.push(marathon, marathon, marathon)
@@ -204,10 +206,104 @@ async function main() {
 		.map(([filmId], position) => ({ userId: user.id, filmId, position }))
 	await db.favorite.createMany({ data: favs })
 
+	// Friends with different degrees of taste overlap, to exercise the
+	// compatibility score. Their ratings derive from the user's own.
+	const unseen = filmIds.filter((id) => !seen.has(id))
+	const clamp = (n: number) => Math.min(10, Math.max(1, Math.round(n)))
+	const friends = [
+		{
+			name: "Maya",
+			overlap: 0.7,
+			rate: (r: number) => r + rand(3) - 1,
+			mutual: true,
+			followed: true,
+		},
+		{
+			name: "Tom",
+			overlap: 0.5,
+			rate: (r: number) => r + rand(7) - 3,
+			mutual: false,
+			followed: true,
+		},
+		{
+			name: "Ines",
+			overlap: 0.5,
+			rate: (r: number) => 11 - r + rand(3) - 1,
+			mutual: true,
+			followed: false,
+		},
+		{
+			name: "Sam",
+			overlap: 0.02,
+			rate: (r: number) => r,
+			mutual: false,
+			followed: false,
+		},
+	]
+	for (const f of friends) {
+		const friendEmail = `${f.name.toLowerCase()}@example.test`
+		const friend = await db.user.upsert({
+			where: { email: friendEmail },
+			create: { email: friendEmail, name: f.name, emailVerified: today },
+			update: { name: f.name },
+		})
+		await db.$transaction([
+			db.log.deleteMany({ where: { userId: friend.id } }),
+			db.userFilm.deleteMany({ where: { userId: friend.id } }),
+			db.favorite.deleteMany({ where: { userId: friend.id } }),
+			db.follow.deleteMany({
+				where: { OR: [{ followerId: friend.id }, { followingId: friend.id }] },
+			}),
+		])
+
+		const rated = new Map<number, number>()
+		for (const [filmId, s] of seen)
+			if (s.rating && Math.random() < f.overlap)
+				rated.set(filmId, clamp(f.rate(s.rating)))
+		for (const filmId of shuffle(unseen).slice(0, 12))
+			rated.set(filmId, pick([6, 7, 8, 8, 9, 10, 10]))
+
+		await db.userFilm.createMany({
+			data: [...rated].map(([filmId, rating]) => ({
+				userId: friend.id,
+				filmId,
+				watched: true,
+				rating,
+				liked: rating >= 9,
+			})),
+		})
+		await db.log.createMany({
+			data: [...rated].map(([filmId, rating]) => ({
+				userId: friend.id,
+				filmId,
+				rating,
+				liked: rating >= 9,
+				watchedOn: datesFor(thisYear, 13, today)[rand(13)]!,
+			})),
+		})
+		await db.favorite.createMany({
+			data: [...rated]
+				.filter(([, r]) => r === 10)
+				.slice(0, 4)
+				.map(([filmId], position) => ({ userId: friend.id, filmId, position })),
+		})
+		if (f.followed)
+			await db.follow.create({
+				data: { followerId: user.id, followingId: friend.id },
+			})
+		if (f.mutual)
+			await db.follow.create({
+				data: { followerId: friend.id, followingId: user.id },
+			})
+		console.log(`  friend ${f.name}: ${rated.size} films rated`)
+	}
+
 	console.log(
 		`Seeded ${email}: ${logs.length} diary entries (${plan
 			.map((p) => `${p.count} in ${p.year}`)
-			.join(", ")}), ${seen.size} films, ${watchlistIds.length} on the watchlist.`
+			.join(
+				", "
+			)}), ${seen.size} films, ${watchlistIds.length} on the watchlist.`
 	)
 }
 

@@ -73,6 +73,9 @@ model User {
   watchlist WatchlistItem[]
   lists     List[]
   favorites Favorite[]
+
+  following Follow[] @relation("following")
+  followers Follow[] @relation("followers")
 }
 
 // ─── Film library ────────────────────────────────────────────────────────────
@@ -196,4 +199,17 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+/// One user following another; a friend is anyone you follow.
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("following", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("followers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
 }

@@ -204,7 +204,13 @@ async function computeRecap(userId: string, year: number) {
 	})
 
 	const badges = [
-		badge("century", "Century club", "Log 100 films in a year", logs.length, 100),
+		badge(
+			"century",
+			"Century club",
+			"Log 100 films in a year",
+			logs.length,
+			100
+		),
 		badge(
 			"marathon",
 			"Marathoner",
@@ -263,10 +269,15 @@ async function computeRecap(userId: string, year: number) {
 		perMonth,
 		busiestMonth:
 			logs.length > 0
-				? { name: MONTH_NAMES[busiestMonthIndex]!, count: perMonth[busiestMonthIndex]! }
+				? {
+						name: MONTH_NAMES[busiestMonthIndex]!,
+						count: perMonth[busiestMonthIndex]!,
+					}
 				: null,
 		favouriteDay: logs.length > 0 ? favouriteDay : null,
-		biggestDay: biggestDay ? { date: biggestDay, count: biggestDayCount } : null,
+		biggestDay: biggestDay
+			? { date: biggestDay, count: biggestDayCount }
+			: null,
 		streak,
 		topRated,
 		topGenres: rank(genres, 6),
@@ -286,11 +297,19 @@ async function computeRecap(userId: string, year: number) {
 		last: last ? toFilm(last.film) : null,
 		hotTake:
 			hotTake && hotTake.gap > 0
-				? { ...toFilm(hotTake.film), rating: hotTake.rating, crowd: hotTake.film.voteAverage! }
+				? {
+						...toFilm(hotTake.film),
+						rating: hotTake.rating,
+						crowd: hotTake.film.voteAverage!,
+					}
 				: null,
 		coldTake:
 			coldTake && coldTake.gap < 0
-				? { ...toFilm(coldTake.film), rating: coldTake.rating, crowd: coldTake.film.voteAverage! }
+				? {
+						...toFilm(coldTake.film),
+						rating: coldTake.rating,
+						crowd: coldTake.film.voteAverage!,
+					}
 				: null,
 		averageGap,
 		badges,

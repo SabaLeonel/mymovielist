@@ -63,6 +63,7 @@ export function UserMenu({ name, email, image }: UserMenuProps) {
 					{[
 						["Profile & stats", "/profile"],
 						["Year in review", "/recap"],
+						["Friends", "/friends"],
 						["Diary", "/diary"],
 						["Watchlist", "/watchlist"],
 						["Lists", "/lists"],
