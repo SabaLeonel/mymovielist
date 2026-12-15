@@ -21,5 +21,20 @@
   },
   "observability": {
     "enabled": true
+  },
+  "env": {
+    // Side-by-side preview of this branch: `pnpm deploy:preview`
+    "preview": {
+      "name": "mymovielist-preview",
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "mymovielist-preview"
+        }
+      ],
+      "images": {
+        "binding": "IMAGES"
+      }
+    }
   }
 }
