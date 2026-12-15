@@ -1,46 +1,29 @@
-import { User } from "lucide-react"
-
 import { cn } from "@/lib/utils"
 
-import { Badge, BadgeProps } from "@/components/ui/badge"
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from "@/components/ui/tooltip"
-
-interface MediaRatingProps extends BadgeProps {
-	average: number
+interface MediaRatingProps {
+	average?: number
 	count?: number
+	className?: string
 }
 
+/** Compact numeric rating: a red tick and a tabular figure. */
 export const MediaRating: React.FC<MediaRatingProps> = ({
 	average,
 	count,
 	className,
-	...props
 }) => {
-	return (
-		<TooltipProvider>
-			<Tooltip>
-				<TooltipTrigger>
-					{average ? (
-						<Badge
-							className={cn("flex items-center gap-1", className)}
-							{...props}
-						>
-							{average.toFixed(1)}
-						</Badge>
-					) : null}
-				</TooltipTrigger>
+	if (!average) return null
 
-				{!!count && (
-					<TooltipContent className="bg-foreground text-background flex items-center gap-1 text-xs">
-						<User className="size-3" /> {count}
-					</TooltipContent>
-				)}
-			</Tooltip>
-		</TooltipProvider>
+	return (
+		<span
+			className={cn(
+				"inline-flex items-center gap-1.5 font-mono text-xs tabular-nums",
+				className
+			)}
+			title={count ? `${count.toLocaleString("en-US")} votes` : undefined}
+		>
+			<span aria-hidden className="inline-block size-1.5 bg-primary" />
+			{average.toFixed(1)}
+		</span>
 	)
 }

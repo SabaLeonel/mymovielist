@@ -6,13 +6,12 @@ export type Image = {
 	vote_average: number
 	vote_count: number
 	width: number
-  }
-  
-  export type GetImagesResponse = {
+}
+
+export type GetImagesResponse = {
 	id: number
 	backdrops: Image[]
 	logos: Image[]
 	posters: Image[]
 	profiles: Image[]
-  }
-  
+}

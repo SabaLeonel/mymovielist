@@ -2,7 +2,10 @@ import { ListResponse } from "@/tmdb/api/types"
 import { CombinedCreditsResponse, Person, PersonDetails } from "@/tmdb/models"
 
 import { api } from "../api"
-import { PersonDetailsRequestParams, PersonListRequestParams } from "@/tmdb/api/person/types"
+import {
+	PersonDetailsRequestParams,
+	PersonListRequestParams,
+} from "@/tmdb/api/person/types"
 
 /**
  * Fetches a list of movies based on the specified criteria.
@@ -12,12 +15,12 @@ import { PersonDetailsRequestParams, PersonListRequestParams } from "@/tmdb/api/
  * @see https://developer.themoviedb.org/reference/person-popular-list
  */
 const list = async ({ list, page }: PersonListRequestParams) =>
-  api.fetcher<ListResponse<Person>>({
-    endpoint: `person/${list}`,
-    params: {
-      page,
-    },
-  })
+	api.fetcher<ListResponse<Person>>({
+		endpoint: `person/${list}`,
+		params: {
+			page,
+		},
+	})
 
 /**
  * Fetches details for a person by ID.
@@ -27,12 +30,12 @@ const list = async ({ list, page }: PersonListRequestParams) =>
  * @see https://developers.themoviedb.org/3/reference/person-details
  */
 const detail = async <T>({ id, append }: PersonDetailsRequestParams) =>
-  api.fetcher<PersonDetails & T>({
-    endpoint: `person/${id}`,
-    params: {
-      append_to_response: append,
-    },
-  })
+	api.fetcher<PersonDetails & T>({
+		endpoint: `person/${id}`,
+		params: {
+			append_to_response: append,
+		},
+	})
 
 /**
  * Fetches combined credits for a person by ID.
@@ -41,12 +44,12 @@ const detail = async <T>({ id, append }: PersonDetailsRequestParams) =>
  * @see https://developers.themoviedb.org/3/reference/person-combined-credits
  */
 const combinedCredits = async ({ id }: PersonDetailsRequestParams) =>
-  api.fetcher<CombinedCreditsResponse>({
-    endpoint: `person/${id}/combined_credits`,
-  })
+	api.fetcher<CombinedCreditsResponse>({
+		endpoint: `person/${id}/combined_credits`,
+	})
 
 export const person = {
-  detail,
-  list,
-  combinedCredits,
+	detail,
+	list,
+	combinedCredits,
 }

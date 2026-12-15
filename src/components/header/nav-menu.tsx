@@ -1,10 +1,10 @@
 "use client"
 
-import { NavItem, navigation } from "@/config"
-import { useActiveNav } from "@/hooks"
 import Link from "next/link"
 
-import { Badge } from "@/components/ui/badge"
+import { libraryNav, navigation, type NavItem } from "@/config"
+import { cn, pad } from "@/lib/utils"
+import { useActiveNav } from "@/hooks"
 import {
 	NavigationMenu,
 	NavigationMenuContent,
@@ -12,102 +12,70 @@ import {
 	NavigationMenuLink,
 	NavigationMenuList,
 	NavigationMenuTrigger,
-	navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
-import { cn } from "@/lib/utils"
 
-const SiteNav = () => {
+const triggerClass =
+	"h-10 bg-transparent px-3 text-sm font-medium hover:bg-transparent hover:text-primary focus:bg-transparent data-[state=open]:bg-transparent data-[state=open]:text-primary data-[active=true]:text-primary"
+
+export const SiteNav = ({ signedIn }: { signedIn: boolean }) => {
+	const items = [
+		...navigation.items.slice(1),
+		...(signedIn ? [libraryNav] : []),
+	]
 	return (
-		<div className="flex items-center">
-			<Link href="/">
-				<h1 className="text-xl font-bold">
-					<span className="sr-only">MyMovieList</span>
-					<span className="cursor-pointer tracking-tight dark:text-white">
-						mymovie<span className="text-primary">list</span>
-					</span>
-				</h1>
-			</Link>
-
-			<NavigationMenu className="ml-4 hidden lg:flex">
-				<NavigationMenuList>
-					{navigation.items.map((item) =>
-						item.items ? (
-							<SiteNavItem key={item.title} {...item} />
-						) : (
-							<SiteNavItemSingle key={item.title} {...item} />
-						)
-					)}
-				</NavigationMenuList>
-			</NavigationMenu>
-		</div>
+		<NavigationMenu viewport={false} className="hidden lg:flex">
+			<NavigationMenuList className="gap-0">
+				{items.map((item) => (
+					<SiteNavItem key={item.title} {...item} />
+				))}
+			</NavigationMenuList>
+		</NavigationMenu>
 	)
 }
 
-const SiteNavItem = ({ title, icon, items, href }: NavItem) => {
+const SiteNavItem = ({ title, items, href }: NavItem) => {
 	const isActive = useActiveNav(href)
-	const Icon = icon
 
 	return (
 		<NavigationMenuItem>
-			<NavigationMenuTrigger className={cn(isActive && "bg-accent", "gap-2")}>
-				<Icon className="size-4" /> {title}
+			<NavigationMenuTrigger
+				data-active={isActive}
+				className={cn(triggerClass)}
+			>
+				{title}
 			</NavigationMenuTrigger>
-			<NavigationMenuContent>
-
-				<div className="grid w-[650px] grid-cols-2 p-4">
-					{items?.map((item) => (
-						<SiteNavListItem key={item.title} {...item} />
+			<NavigationMenuContent className="!rounded-none border border-rule bg-popover p-0 !shadow-none">
+				<ul className="grid w-[560px] grid-cols-2">
+					{items?.map((item, index) => (
+						<li
+							key={item.title}
+							className="border-b border-border odd:border-r"
+						>
+							<NavigationMenuLink
+								asChild
+								className="rounded-none p-0 hover:bg-transparent focus:bg-transparent"
+							>
+								<Link
+									href={item.href}
+									className="group flex flex-col gap-2 p-5 transition-colors hover:bg-accent"
+								>
+									<span className="flex items-baseline gap-3">
+										<span className="label-caps text-muted-foreground group-hover:text-primary">
+											{pad(index + 1)}
+										</span>
+										<span className="text-base font-medium tracking-tight">
+											{item.title}
+										</span>
+									</span>
+									<span className="line-clamp-2 text-[0.8125rem] leading-snug text-muted-foreground">
+										{item.description}
+									</span>
+								</Link>
+							</NavigationMenuLink>
+						</li>
 					))}
-				</div>
+				</ul>
 			</NavigationMenuContent>
 		</NavigationMenuItem>
 	)
 }
-
-const SiteNavItemSingle = ({ title, icon, href }: NavItem) => {
-	const isActive = useActiveNav(href)
-	const Icon = icon
-
-	return (
-		<NavigationMenuItem>
-			<Link href={href} legacyBehavior passHref>
-				<NavigationMenuLink
-					className={cn(
-						navigationMenuTriggerStyle(),
-						isActive && "bg-accent",
-						"gap-2"
-					)}
-				>
-					<Icon className="size-4" /> {title}
-				</NavigationMenuLink>
-			</Link>
-		</NavigationMenuItem>
-	)
-}
-
-const SiteNavListItem = ({ title, icon, description, href }: NavItem) => {
-	const Icon = icon
-
-	return (
-		<NavigationMenuLink asChild>
-			<Link
-				href={href}
-				className="hover:bg-accent select-none space-y-2 rounded-md p-3"
-			>
-				<div className="text-sm font-medium leading-none">
-					<Icon className="mr-1 inline size-3" /> {title}
-					{title === "Discover" && (
-						<Badge className="ml-2 px-1 py-0 text-[9px] leading-normal tracking-wide">
-							NEW
-						</Badge>
-					)}
-				</div>
-				<p className="text-muted-foreground line-clamp-2 text-sm leading-snug">
-					{description}
-				</p>
-			</Link>
-		</NavigationMenuLink>
-	)
-}
-
-export { SiteNav }

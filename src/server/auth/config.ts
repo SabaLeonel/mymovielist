@@ -1,54 +1,52 @@
-import { db } from "@/server/db";
-import { PrismaAdapter } from "@auth/prisma-adapter";
-import { type DefaultSession, type NextAuthConfig } from "next-auth";
-import GoogleProvider from "next-auth/providers/google";
-import FortyTwoProvider from "next-auth/providers/42-school";
+import { PrismaAdapter } from "@auth/prisma-adapter"
+import type { DefaultSession, NextAuthConfig } from "next-auth"
+import FortyTwoProvider from "next-auth/providers/42-school"
+import GoogleProvider from "next-auth/providers/google"
+import Mailgun from "next-auth/providers/mailgun"
+import Nodemailer from "next-auth/providers/nodemailer"
 
-import Mailgun from "next-auth/providers/mailgun";
+import { db } from "@/server/db"
 
-/**
- * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
- * object and keep type safety.
- *
- * @see https://next-auth.js.org/getting-started/typescript#module-augmentation
- */
 declare module "next-auth" {
 	interface Session extends DefaultSession {
 		user: {
-			id: string;
-			// ...other properties
-			// role: UserRole;
-		} & DefaultSession["user"];
+			id: string
+		} & DefaultSession["user"]
 	}
-
-	// interface User {
-	//   // ...other properties
-	//   // role: UserRole;
-	// }
 }
 
 /**
- * Options for NextAuth.js used to configure adapters, providers, callbacks, etc.
- *
- * @see https://next-auth.js.org/configuration/options
+ * Magic links go through Mailgun in production. Set EMAIL_SERVER (e.g. Mailpit at
+ * smtp://127.0.0.1:1025) to send them over SMTP instead, for local development.
  */
+const smtp = process.env.EMAIL_SERVER
+export const emailProviderId = smtp ? "nodemailer" : "mailgun"
+
 export const authConfig = {
+	// Required behind proxies such as Cloudflare Workers, where the host header is forwarded.
+	trustHost: true,
 	providers: [
 		FortyTwoProvider({
 			clientId: process.env.FORTY_TWO_CLIENT_ID,
-			clientSecret: process.env.FORTY_TWO_CLIENT_SECRET
-		  }),
-		GoogleProvider,
-		Mailgun({ 
-			from: process.env.EMAIL_FROM,
-			apiKey: process.env.AUTH_MAILGUN_KEY,
-		 }),
+			clientSecret: process.env.FORTY_TWO_CLIENT_SECRET,
+		}),
+		GoogleProvider({
+			// Google only returns verified addresses, so linking to an existing
+			// magic-link account with the same email is safe.
+			allowDangerousEmailAccountLinking: true,
+		}),
+		smtp
+			? Nodemailer({ server: smtp, from: process.env.EMAIL_FROM })
+			: Mailgun({
+					from: process.env.EMAIL_FROM,
+					apiKey: process.env.AUTH_MAILGUN_KEY,
+				}),
 	],
 	adapter: PrismaAdapter(db),
 	pages: {
 		signIn: "/auth/sign-in",
 		verifyRequest: "/auth/verify",
-		
+		error: "/auth/sign-in",
 	},
 	callbacks: {
 		session: ({ session, user }) => ({
@@ -59,4 +57,4 @@ export const authConfig = {
 			},
 		}),
 	},
-} satisfies NextAuthConfig;
+} satisfies NextAuthConfig

@@ -1,75 +1,40 @@
-import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/ui/calendar"
-import { Label } from "@/components/ui/label"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import { cn } from "@/lib/utils"
-import { format } from "date-fns"
-import { Calendar as CalendarIcon } from "lucide-react"
-import * as React from "react"
+import { Input } from "@/components/ui/input"
 
 interface DiscoverFilterDateProps {
-  value: string
-  disableBefore?: string
-  disableAfter?: string
-  align: "start" | "end" | "center"
-  label: string
-  onChange: (value: string) => void
+	id: string
+	value?: string
+	min?: string
+	max?: string
+	label: string
+	onChange: (value: string) => void
 }
 
+/** Native date input — keyboard friendly and needs no date library. */
 export const DiscoverFilterDate: React.FC<DiscoverFilterDateProps> = ({
-  value,
-  align,
-  label,
-  disableBefore,
-  disableAfter,
-  onChange,
+	id,
+	value,
+	label,
+	min = "1900-01-01",
+	max = "2050-12-31",
+	onChange,
 }) => {
-  const selected = value ? new Date(value) : undefined
-  const from = disableBefore ? new Date(disableBefore) : new Date("01/01/1900")
-  const to = disableAfter ? new Date(disableAfter) : new Date("12/31/2050")
-  const disabled = {
-    after: disableAfter ? new Date(disableAfter) : new Date("12/31/2050"),
-    before: disableBefore ? new Date(disableBefore) : new Date("01/01/1900"),
-  }
+	// Older URLs stored dates as yyyy/MM/dd
+	const normalized = value?.replaceAll("/", "-") ?? ""
 
-  const setSelectedDate = (date?: Date) => {
-    onChange(date ? format(date, "yyyy/MM/dd") : "")
-  }
-
-  return (
-    <div className="space-y-2">
-      <Label className="text-muted-foreground flex">{label}</Label>
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button
-            variant={"outline"}
-            className={cn(
-              "w-full justify-start text-left font-normal",
-              !value && "text-muted-foreground"
-            )}
-          >
-            <CalendarIcon className="mr-2 size-4" />
-            {value ? format(value, "PP") : <span>Select date...</span>}
-          </Button>
-        </PopoverTrigger>
-
-        <PopoverContent align={align} className="w-64 p-0 md:w-auto">
-          <Calendar
-            mode="single"
-            captionLayout="dropdown"
-            selected={selected}
-            fromDate={from}
-            toDate={to}
-            disabled={disabled}
-            onSelect={setSelectedDate}
-            initialFocus
-          />
-        </PopoverContent>
-      </Popover>
-    </div>
-  )
+	return (
+		<div className="space-y-2">
+			<label htmlFor={id} className="block label-caps text-muted-foreground">
+				{label}
+			</label>
+			<Input
+				id={id}
+				type="date"
+				value={normalized}
+				min={min.replaceAll("/", "-")}
+				max={max.replaceAll("/", "-")}
+				onChange={(e) => onChange(e.target.value)}
+				className="h-11 rounded-none font-mono tabular-nums"
+			/>
+		</div>
+	)
 }

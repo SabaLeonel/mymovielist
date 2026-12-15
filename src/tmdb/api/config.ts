@@ -17,8 +17,8 @@ const baseUrl: string = "https://api.themoviedb.org/3"
  * @type {Record<string, string>}
  */
 const defaultHeaders: Record<string, string> = {
-  "Content-Type": "application/json",
-  Authorization: `Bearer ${process.env.AUTH_TMDB_SECRET}`,
+	"Content-Type": "application/json",
+	Authorization: `Bearer ${process.env.AUTH_TMDB_SECRET}`,
 }
 
 /**
@@ -27,7 +27,7 @@ const defaultHeaders: Record<string, string> = {
  * @type {Record<string, string>}
  */
 const defaultParams: Record<string, string> = {
-  language: "en-US",
+	language: "en-US",
 }
 
 /**
@@ -36,13 +36,13 @@ const defaultParams: Record<string, string> = {
  * @type {{ baseUrl: string, defaultHeaders: Record<string, string>, defaultParams: Record<string, string> }}
  */
 const apiConfig: {
-  baseUrl: string
-  defaultHeaders: Record<string, string>
-  defaultParams: Record<string, string>
+	baseUrl: string
+	defaultHeaders: Record<string, string>
+	defaultParams: Record<string, string>
 } = {
-  baseUrl,
-  defaultHeaders,
-  defaultParams,
+	baseUrl,
+	defaultHeaders,
+	defaultParams,
 }
 
 export default apiConfig

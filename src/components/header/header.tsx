@@ -1,27 +1,30 @@
+import Link from "next/link"
 
-
+import { Wordmark } from "@/components/brand/wordmark"
 import { MobileNav } from "@/components/header/mobile-nav"
 import { SiteNav } from "@/components/header/nav-menu"
 import { SearchInput } from "@/components/header/search-input"
 import { SiteSettings } from "@/components/header/site-settings"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Suspense } from "react"
+import { ThemeToggle } from "@/components/header/theme-toggle"
 
-export const Header = () => {
-
+export const Header = ({ signedIn = false }: { signedIn?: boolean }) => {
 	return (
-		<header className="bg-background sticky top-0 z-40 w-full border-b backdrop-blur-xl">
-			<div className="container flex h-14 items-center space-x-4 sm:justify-between sm:space-x-0">
-				<SiteNav />
-				<div className="flex flex-1 justify-end gap-2">
-					<Suspense fallback={<Skeleton className="h-10 w-60" />}>
-						<SearchInput />
-					</Suspense>
+		<header className="sticky top-0 z-40 w-full border-b border-rule bg-background/85 backdrop-blur-md">
+			<div className="container flex h-16 items-center gap-4 lg:gap-6">
+				<Link href="/" aria-label="mymovielist — home" className="shrink-0">
+					<Wordmark />
+				</Link>
+
+				<SiteNav signedIn={signedIn} />
+
+				<div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-2">
+					<SearchInput />
+					<ThemeToggle />
 					<div className="hidden lg:flex">
 						<SiteSettings />
 					</div>
 					<div className="lg:hidden">
-						<MobileNav />
+						<MobileNav signedIn={signedIn} />
 					</div>
 				</div>
 			</div>

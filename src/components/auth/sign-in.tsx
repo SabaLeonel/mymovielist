@@ -1,18 +1,11 @@
-"use client"
+import Link from "next/link"
 
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { CircleUserRound } from "lucide-react";
+import { Button } from "@/components/ui/button"
 
-
-export function SignIn() {
-
+export function SignIn({ className }: { className?: string }) {
 	return (
-		<Button asChild
-			variant="default"
-			className="w-full rounded-full"
-		>
-			<Link href="/auth/sign-in"><CircleUserRound />Sign In</Link>
+		<Button asChild variant="default" className={className}>
+			<Link href="/auth/sign-in">Sign in</Link>
 		</Button>
-	);
+	)
 }

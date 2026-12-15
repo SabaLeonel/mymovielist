@@ -40,7 +40,6 @@ const list = ({ list, page, region }: MovieListRequestParams) =>
 		},
 	})
 
-
 const lists = ({ list, page, region }: MovieListRequestParams) =>
 	api.fetcher<ListResponse<MovieWithMediaType>>({
 		endpoint: `movie/${list}`,
@@ -57,11 +56,12 @@ const lists = ({ list, page, region }: MovieListRequestParams) =>
  * @returns {Promise<MovieDetails>} A promise that resolves to the detailed information about the movie.
  * @see https://developer.themoviedb.org/reference/movie-details
  */
-const detail = <T>({ id, append }: MovieDetailsRequestParams) =>
+const detail = <T>({ id, append, imageLanguages }: MovieDetailsRequestParams) =>
 	api.fetcher<MovieDetails & T>({
 		endpoint: `movie/${id}`,
 		params: {
 			append_to_response: append,
+			include_image_language: imageLanguages,
 		},
 	})
 

@@ -1,29 +1,24 @@
-import { pages } from "@/config"
+import type { Metadata } from "next"
 
+import { pages } from "@/config"
 import { PersonList } from "@/components/person/person-list"
 
-type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
-
-interface ListPageProps {
-    searchParams?: Record<string, string>
+export const metadata: Metadata = {
+	title: "Popular People",
+	description: pages.people.popular.description,
 }
 
-export async function generateMetadata() {
-    return {
-        title: "Popular People",
-        description: pages.people.popular.description,
-    }
-}
+export default async function Page({
+	searchParams,
+}: PageProps<"/person/popular">) {
+	const { page } = await searchParams
 
-export default async function Popular({ searchParams }: { searchParams: Promise<SearchParams> }) {
-    const resolvedSearchParams = await searchParams;
-
-    return (
-        <PersonList
-            list="popular"
-			page={resolvedSearchParams?.page as string ?? "1"}
-            title={pages.people.popular.title}
-            description={pages.people.popular.description}
-        />
-    )
+	return (
+		<PersonList
+			list="popular"
+			page={typeof page === "string" ? page : "1"}
+			title="Popular people"
+			description={pages.people.popular.description}
+		/>
+	)
 }

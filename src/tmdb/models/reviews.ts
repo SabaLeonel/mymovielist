@@ -6,12 +6,11 @@ export type Review = {
 	created_at: string
 	updated_at: string
 	url: string
-  }
-  
-  export type AuthorDetails = {
+}
+
+export type AuthorDetails = {
 	name: string
 	username: string
 	avatar_path: string
 	rating: number
-  }
-  
+}

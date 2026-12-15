@@ -1,28 +1,19 @@
-import { Person } from "@/tmdb/models"
-import Link from "next/link"
-import React from "react"
+import type { Person } from "@/tmdb/models"
 
-import { MediaCard } from "@/components/media/media-card"
-import { MediaPoster } from "@/components/media/media-poster"
+import { MediaTile } from "@/components/media/media-tile"
 
 export const PersonCard: React.FC<Person> = ({
-  id,
-  name,
-  profile_path,
-  known_for_department,
+	id,
+	name,
+	profile_path,
+	known_for_department,
 }) => {
-  return (
-    <Link href={`/person/${id}`} key={id} className="w-full" prefetch={false}>
-      <MediaCard.Root>
-        <MediaPoster image={profile_path} alt={name} />
-        <MediaCard.Content>
-          <MediaCard.Title className="mt-2">{name}</MediaCard.Title>
-
-          <MediaCard.Excerpt>
-            Known for {known_for_department}
-          </MediaCard.Excerpt>
-        </MediaCard.Content>
-      </MediaCard.Root>
-    </Link>
-  )
+	return (
+		<MediaTile
+			href={`/person/${id}`}
+			image={profile_path}
+			title={name}
+			meta={known_for_department}
+		/>
+	)
 }

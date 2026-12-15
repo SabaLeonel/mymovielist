@@ -1,96 +1,96 @@
 "use client"
 
-import { useFilters } from "@/hooks"
-import { Genre } from "@/tmdb/models/commons"
 import { SlidersHorizontal } from "lucide-react"
 
+import type { Genre } from "@/tmdb/models/commons"
+import { useFilters } from "@/hooks"
+import { Button } from "@/components/ui/button"
+import {
+	Sheet,
+	SheetClose,
+	SheetContent,
+	SheetDescription,
+	SheetFooter,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
+} from "@/components/ui/sheet"
 import { DiscoverFilterDate } from "@/components/discover/discover-filter-date"
 import { DiscoverFilterGenre } from "@/components/discover/discover-filter-genre"
-import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
-import { cn } from "@/lib/utils"
 
 interface DiscoverFiltersProps {
-  type: "movie"
-  genres: Genre[]
+	type: "movie"
+	genres: Genre[]
 }
 
 export const DiscoverFilters: React.FC<DiscoverFiltersProps> = ({
-  type,
-  genres,
+	type,
+	genres,
 }) => {
-  const { count, getFilter, setFilter, saveFilters, clearFilters } =
-    useFilters(type)
+	const { count, getFilter, setFilter, saveFilters, clearFilters } =
+		useFilters(type)
 
-  return (
-    <Sheet>
-      <SheetTrigger className={cn(buttonVariants({ variant: "outline" }))}>
-        <SlidersHorizontal className="mr-2 size-4" /> Filters
-        {count > 0 && (
-          <Badge className="ml-2 px-2 text-xs leading-none">{count}</Badge>
-        )}
-      </SheetTrigger>
+	return (
+		<Sheet>
+			<SheetTrigger asChild>
+				<Button variant="outline">
+					<SlidersHorizontal /> Filters
+					{count > 0 && (
+						<span className="ml-1 grid size-5 place-items-center bg-primary font-mono text-[0.6875rem] text-primary-foreground">
+							{count}
+						</span>
+					)}
+				</Button>
+			</SheetTrigger>
 
-      <SheetContent className="flex flex-col px-0">
-        <SheetHeader className="px-4 md:px-6">
-          <SheetTitle>Filters</SheetTitle>
-          <SheetDescription>
-            Narrow down your search results with the following filters.
-          </SheetDescription>
-        </SheetHeader>
+			<SheetContent className="w-full gap-0 border-rule sm:max-w-md">
+				<SheetHeader className="border-b border-rule px-6 py-6">
+					<SheetTitle className="text-3xl font-semibold tracking-[-0.03em]">
+						Filters
+					</SheetTitle>
+					<SheetDescription>
+						Narrow the catalogue by genre and release date.
+					</SheetDescription>
+				</SheetHeader>
 
-        <ScrollArea className="px-4 md:px-6">
-          <div className="space-y-8">
-            <DiscoverFilterGenre
-              genres={genres}
-              value={getFilter("with_genres")}
-              onChange={(value) => setFilter({ with_genres: value })}
-            />
+				<div className="flex-1 space-y-10 overflow-y-auto px-6 py-8">
+					<DiscoverFilterGenre
+						genres={genres}
+						value={getFilter("with_genres")}
+						onChange={(value) => setFilter({ with_genres: value })}
+					/>
 
-            <div className="grid gap-2 md:grid-cols-2">
-              <DiscoverFilterDate
-                label="From"
-                align="start"
-                value={getFilter("primary_release_date.gte")}
-                disableAfter={getFilter("primary_release_date.lte")}
-                onChange={(value) =>
-                  setFilter({ "primary_release_date.gte": value })
-                }
-              />
+					<div className="grid grid-cols-2 gap-3">
+						<DiscoverFilterDate
+							id="release-from"
+							label="Released from"
+							value={getFilter("primary_release_date.gte")}
+							max={getFilter("primary_release_date.lte")}
+							onChange={(value) =>
+								setFilter({ "primary_release_date.gte": value })
+							}
+						/>
+						<DiscoverFilterDate
+							id="release-to"
+							label="Released to"
+							value={getFilter("primary_release_date.lte")}
+							min={getFilter("primary_release_date.gte")}
+							onChange={(value) =>
+								setFilter({ "primary_release_date.lte": value })
+							}
+						/>
+					</div>
+				</div>
 
-              <DiscoverFilterDate
-                label="To"
-                align="end"
-                value={getFilter("primary_release_date.lte")}
-                disableBefore={getFilter("primary_release_date.gte")}
-                onChange={(value) =>
-                  setFilter({ "primary_release_date.lte": value })
-                }
-              />
-            </div>
-          </div>
-        </ScrollArea>
-
-        <SheetFooter className="gap-2 px-4 md:gap-0 md:px-6">
-          <Button size="lg" variant="outline" onClick={clearFilters}>
-            Clear
-          </Button>
-          <SheetClose className={buttonVariants()} onClick={saveFilters}>
-            Save Changes
-          </SheetClose>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
-  )
+				<SheetFooter className="grid grid-cols-2 gap-2 border-t border-rule px-6 py-5">
+					<Button variant="outline" onClick={clearFilters}>
+						Clear
+					</Button>
+					<SheetClose asChild>
+						<Button onClick={saveFilters}>Apply</Button>
+					</SheetClose>
+				</SheetFooter>
+			</SheetContent>
+		</Sheet>
+	)
 }

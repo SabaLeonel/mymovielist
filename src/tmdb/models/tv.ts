@@ -4,9 +4,9 @@ import {
 	ProductionCountry,
 	SpokenLanguage,
 	WithMediaType,
-  } from "@/tmdb/models/commons"
-  
-  export type TvShow = {
+} from "@/tmdb/models/commons"
+
+export type TvShow = {
 	poster_path: string
 	popularity: number
 	id: number
@@ -20,18 +20,18 @@ import {
 	vote_count: number
 	name: string
 	original_name: string
-  }
-  
-  export type TvShowWithMediaType = WithMediaType<TvShow, "tv">
-  
-  export type CreatedBy = {
+}
+
+export type TvShowWithMediaType = WithMediaType<TvShow, "tv">
+
+export type CreatedBy = {
 	id: number
 	credit_id: string
 	name: string
 	gender: number
 	profile_path: string
-  }
-  export type NextEpisodeToAir = {
+}
+export type NextEpisodeToAir = {
 	id: number
 	name: string
 	overview: string
@@ -44,9 +44,9 @@ import {
 	season_number: number
 	show_id: number
 	still_path: string
-  }
-  
-  export type LastEpisodeToAir = {
+}
+
+export type LastEpisodeToAir = {
 	air_date: string
 	episode_number: number
 	id: number
@@ -57,16 +57,16 @@ import {
 	still_path: string
 	vote_average: number
 	vote_count: number
-  }
-  
-  export type Network = {
+}
+
+export type Network = {
 	name: string
 	id: number
 	logo_path: string
 	origin_country: string
-  }
-  
-  export type Season = {
+}
+
+export type Season = {
 	air_date: string
 	episode_count: number
 	id: number
@@ -75,9 +75,9 @@ import {
 	poster_path: string
 	season_number: number
 	vote_average: number
-  }
-  
-  export type TvShowDetails = {
+}
+
+export type TvShowDetails = {
 	backdrop_path: string
 	created_by: CreatedBy[]
 	episode_run_time: number[]
@@ -109,5 +109,4 @@ import {
 	type: string
 	vote_average: number
 	vote_count: number
-  }
-  
+}

@@ -1,136 +1,148 @@
-"use client";
+"use client"
 
-import { Social } from "@/components/auth/social";
-import { FormError } from "@/components/form-error";
-import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { login } from "@/server/actions/login";
-import { LoginSchema } from "@/server/schemas/auth";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronLeft, Loader2, Mail, WandSparkles } from 'lucide-react';
-import { signIn } from "next-auth/react";
-import { useState } from 'react';
-import { useForm } from "react-hook-form";
-import * as z from "zod";
-import { Separator } from "../ui/separator";
+import { useState, useTransition } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react"
+import { signIn } from "next-auth/react"
+import { useForm } from "react-hook-form"
+import type { z } from "zod"
 
-export const LoginForm = () => {
-	const [showForm, setShowForm] = useState(false);
-	const [isPending, setIsPending] = useState(false);
-	const [error, setError] = useState<string | undefined>("");
+import { login } from "@/server/actions/login"
+import { LoginSchema } from "@/server/schemas/auth"
+import { Button } from "@/components/ui/button"
+import {
+	Form,
+	FormControl,
+	FormField,
+	FormItem,
+	FormLabel,
+	FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Social } from "@/components/auth/social"
+import { FormError } from "@/components/form-error"
 
-	const form = useForm<z.infer<typeof LoginSchema>>({
+type LoginValues = z.infer<typeof LoginSchema>
+
+interface LoginFormProps {
+	initialError?: string
+	redirectTo?: string
+}
+
+export const LoginForm = ({
+	initialError,
+	redirectTo = "/",
+}: LoginFormProps) => {
+	const [showForm, setShowForm] = useState(false)
+	const [isPending, startTransition] = useTransition()
+	const [error, setError] = useState<string | undefined>(initialError)
+
+	const form = useForm<LoginValues>({
 		resolver: zodResolver(LoginSchema),
-		defaultValues: {
-			email: "",
-		},
-	});
+		defaultValues: { email: "" },
+	})
 
-	const onSubmit = (values: z.infer<typeof LoginSchema>) => {
-		setError("");
-		setIsPending(true);
-		login(values)
-			.then((data) => {
-				setError(data?.error);
-			}).finally(() => {
-				setIsPending(false);
-			});
-	};
+	const onSubmit = (values: LoginValues) => {
+		setError(undefined)
+		startTransition(async () => {
+			const result = await login(values, redirectTo)
+			if (result?.error) setError(result.error)
+		})
+	}
 
-	const handleSignIn = async (provider: "google" | "42-school") => {
-        setIsPending(true);
-        try {
-            await signIn(provider, { callbackUrl: "/" });
-        } finally {
-            setIsPending(false);
-        }
-    };
+	const handleSignIn = (provider: "google" | "42-school") => {
+		setError(undefined)
+		startTransition(async () => {
+			await signIn(provider, { redirectTo })
+		})
+	}
 
 	return (
-		<>
-			{showForm ? (
-				<Form {...form}>
-					<form
-						onSubmit={form.handleSubmit(onSubmit)}
-						className="animate-zoomIn absolute left-0 top-0 size-full"
-					>
-						<div className="flex flex-col items-center gap-3">
-							<h1 className="mt-4 text-2xl font-semibold tracking-tight">
-								{`What's your email address?`}
-							</h1>
-							<div className="flex w-full flex-col">
-								<FormField control={form.control} name="email" render={({ field }) => (
+		<div className="animate-rise">
+			<p className="label-caps text-primary">
+				{showForm ? "02 — Email" : "01 — Sign in"}
+			</p>
+			<h1 className="mt-3 text-4xl leading-none font-semibold tracking-[-0.04em]">
+				{showForm ? "Your email address" : "Welcome back"}
+			</h1>
+			<p className="mt-3 text-sm text-muted-foreground">
+				{showForm
+					? "We'll send a one-time magic link to sign you in."
+					: "Sign in to keep your personal film list."}
+			</p>
+
+			<div className="mt-10">
+				{showForm ? (
+					<Form {...form}>
+						<form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+							<FormField
+								control={form.control}
+								name="email"
+								render={({ field }) => (
 									<FormItem>
+										<FormLabel className="label-caps text-muted-foreground">
+											Email
+										</FormLabel>
 										<FormControl>
 											<Input
-												className="mt-4 h-11 px-4 text-sm focus-visible:ring-blue-500/30"
+												className="h-12 rounded-none px-4"
 												type="email"
+												autoComplete="email"
 												disabled={isPending}
+												placeholder="you@example.com"
 												{...field}
-												placeholder="Enter your email"
 											/>
 										</FormControl>
 										<FormMessage />
 									</FormItem>
-								)} />
-								<FormError message={error} />
-							</div>
-
-							<Button type="submit" className="h-11 w-full" variant="default" disabled={isPending}>
+								)}
+							/>
+							<FormError message={error} />
+							<Button
+								type="submit"
+								size="lg"
+								className="w-full justify-between"
+								disabled={isPending}
+							>
+								{isPending ? "Sending…" : "Send magic link"}
 								{isPending ? (
-									<>
-										<Loader2 className="animate-spin" />
-										Please wait
-									</>
+									<Loader2 className="animate-spin" />
 								) : (
-									<>
-										<WandSparkles />
-										Send me magic link
-									</>
+									<ArrowRight />
 								)}
 							</Button>
 							<Button
-								className="hover:bg-primary/80 mt-2 h-8 p-2 text-sm font-medium text-slate-500 hover:text-white"
-								variant="ghost"
-								onClick={() => setShowForm(false)}
+								variant="link"
 								type="button"
+								onClick={() => setShowForm(false)}
 							>
-								<ChevronLeft />
-								Back
+								<ArrowLeft /> Other options
 							</Button>
-						</div>
-					</form>
-				</Form>
-			) : (
-				<div className="animate-zoomIn">
-					<div className="flex flex-col items-center gap-4">
-						<h1 className="mt-4 text-3xl font-semibold tracking-tight">
-							<span className="tracking-tight text-white">
-								Log in to mymovie<span className="text-primary">list</span>
-							</span>
-						</h1>
+						</form>
+					</Form>
+				) : (
+					<div className="space-y-2">
+						{error && <FormError message={error} />}
 						<Social disable={isPending} onSignIn={handleSignIn} />
-						<Separator className="my-1 bg-gray-500/50" />
+						<div className="flex items-center gap-3 py-3 label-caps text-muted-foreground">
+							<span className="h-px flex-1 bg-border" /> or{" "}
+							<span className="h-px flex-1 bg-border" />
+						</div>
 						<Button
-							className="h-12 w-full rounded-lg text-base"
-							variant="default"
+							size="lg"
+							className="w-full justify-between"
 							disabled={isPending}
 							onClick={() => setShowForm(true)}
 						>
-							<Mail />
-							Continue with Email
+							Continue with email <ArrowRight />
 						</Button>
-						<div className="mt-4 text-center text-xs text-gray-500">
-							By creating an account, you agree to our Terms of Service and Privacy Policy.
-						</div>
+						<p className="pt-6 text-xs leading-relaxed text-muted-foreground">
+							By continuing you agree to our Terms of Service and Privacy
+							Policy.
+						</p>
 					</div>
-				</div>
-			)}
-		</>
-	);
+				)}
+			</div>
+		</div>
+	)
 }
-
-
-
-

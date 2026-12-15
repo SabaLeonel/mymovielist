@@ -1,25 +1,24 @@
-import { pages } from "@/config"
+import type { Metadata } from "next"
 
+import { pages } from "@/config"
 import { MovieList } from "@/components/movie/movie-list"
 
-type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
-
-export async function generateMetadata() {
-  return {
-    title: "Top Rated Movies",
-    description: pages.movie.topRated.description,
-  }
+export const metadata: Metadata = {
+	title: "Top Rated Movies",
+	description: pages.movie.topRated.description,
 }
 
-export default async function TopRated({ searchParams }: { searchParams: Promise<SearchParams> }) {
-	const resolvedSearchParams = await searchParams;
+export default async function Page({
+	searchParams,
+}: PageProps<"/movie/top-rated">) {
+	const { page } = await searchParams
 
-  return (
-    <MovieList
-      list="top_rated"
-      page={resolvedSearchParams?.page as string ?? "1"}
-      title={pages.movie.topRated.title}
-      description={pages.movie.topRated.description}
-    />
-  )
+	return (
+		<MovieList
+			list="top_rated"
+			page={typeof page === "string" ? page : "1"}
+			title="Top rated"
+			description={pages.movie.topRated.description}
+		/>
+	)
 }

@@ -1,31 +1,41 @@
-import { LoginSchema } from '@/server/schemas/auth';
-import { signIn } from "next-auth/react";
-import * as z from "zod";
-import { AuthError } from "next-auth";
+"use server"
 
-export const login = async (values: z.infer<typeof LoginSchema>) => {
-	const validatedFields = LoginSchema.parse(values);
+import { AuthError } from "next-auth"
 
-	if (!validatedFields.email)
-		return { error: "Invalid Email!" };
+import { signIn } from "@/server/auth"
+import { emailProviderId } from "@/server/auth/config"
+import { LoginSchema } from "@/server/schemas/auth"
 
-	const { email } = validatedFields;
+export type LoginState = { error?: string }
+
+/** Sends a magic link (Mailgun, or SMTP/Mailpit in dev). On success Auth.js redirects to /auth/verify. */
+export async function login(
+	values: unknown,
+	redirectTo = "/"
+): Promise<LoginState> {
+	const parsed = LoginSchema.safeParse(values)
+	if (!parsed.success) return { error: "Please enter a valid email address." }
 
 	try {
-
-		await signIn("mailgun", {
-			email: email,
-			callbackUrl: "/"
-		});
+		await signIn(emailProviderId, {
+			email: parsed.data.email,
+			redirectTo: safeRedirect(redirectTo),
+		})
+		return {}
 	} catch (error) {
 		if (error instanceof AuthError) {
-			switch (error.type) {
-				case "EmailSignInError":
-					return { error: "An error occurred while signing in with the email." };
-				default:
-					return { error: "Something went wrong!" };
+			return {
+				error:
+					error.type === "EmailSignInError"
+						? "We couldn't send the sign-in email. Please try again."
+						: "Something went wrong. Please try again.",
 			}
 		}
-		throw error;
+		// Re-throw Next.js redirects (and anything unexpected).
+		throw error
 	}
+}
+
+function safeRedirect(path: string) {
+	return path.startsWith("/") && !path.startsWith("//") ? path : "/"
 }

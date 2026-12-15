@@ -1,29 +1,31 @@
-import { Header } from "@/components/header/header";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import { SiteShell } from "@/components/site-shell"
 
 export default function NotFound() {
 	return (
-		<div>
-			<Header />
-			<div className="relative flex-1 py-4">
-				<div className="container flex h-[40vh] items-end justify-center">
-					<div className="text-center">
-						<h1 className="text-4xl">404</h1>
-						<p className="text-muted-foreground mt-4">
-							The page you are looking for does not exist.
-							<br />
-							Please go back to the homepage.
-						</p>
-						<Button asChild
-							variant="default"
-							className="mt-6"
-						>
-							<Link href="/">Go Home</Link>
-						</Button>
-					</div>
+		<SiteShell>
+			<section className="container grid grid-cols-12 gap-x-5 gap-y-8 py-20 md:py-32">
+				<p className="col-span-12 label-caps text-primary md:col-span-3 md:pt-6">
+					Error — 404
+				</p>
+				<div className="col-span-12 md:col-span-9">
+					<h1 className="text-[clamp(6rem,22vw,20rem)] leading-[0.8] font-semibold tracking-[-0.06em]">
+						404
+					</h1>
+					<p className="mt-8 max-w-md text-lg text-muted-foreground">
+						This page isn&apos;t in the index. It may have moved, or never
+						existed.
+					</p>
+					<Button asChild size="lg" className="mt-8">
+						<Link href="/">
+							Back to the index <ArrowRight />
+						</Link>
+					</Button>
 				</div>
-			</div>
-		</div>
+			</section>
+		</SiteShell>
 	)
 }

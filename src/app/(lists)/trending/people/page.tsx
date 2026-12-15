@@ -1,28 +1,25 @@
-import { pages } from "@/config"
+import type { Metadata } from "next"
 
+import { pages } from "@/config"
 import { TrendList } from "@/components/trend-list"
 
-type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
-
-
-export async function generateMetadata() {
-	return {
-		title: "Trending Actos",
-		description: pages.trending.tv.description,
-	}
+export const metadata: Metadata = {
+	title: "Trending People",
+	description: pages.trending.people.description,
 }
 
-export default async function TrendingPage({ searchParams }:
-	{ searchParams: Promise<SearchParams> }) {
-	const resolvedSearchParams = await searchParams;
+export default async function Page({
+	searchParams,
+}: PageProps<"/trending/people">) {
+	const { page } = await searchParams
 
 	return (
 		<TrendList
 			type="people"
 			time="day"
-			title="Trending Actors"
+			title="Trending people"
 			description={pages.trending.people.description}
-			page={resolvedSearchParams?.page as string}
+			page={typeof page === "string" ? page : "1"}
 		/>
 	)
 }

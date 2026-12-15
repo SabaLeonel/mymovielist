@@ -9,6 +9,8 @@ export type MovieListRequestParams = {
 export type MovieDetailsRequestParams = {
 	id: string | number
 	append?: string
+	/** Comma-separated ISO 639-1 codes for appended images, e.g. "en,null". */
+	imageLanguages?: string
 }
 
 export type MovieCreditsRequestParams = {

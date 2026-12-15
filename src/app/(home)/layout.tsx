@@ -1,15 +1,7 @@
-import { Footer } from "@/components/footer/footer";
-import { Header } from "@/components/header/header";
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren } from "react"
+
+import { SiteShell } from "@/components/site-shell"
 
 export default function Layout({ children }: Readonly<PropsWithChildren>) {
-	return (
-		<>
-			<Header />
-			<div className="relative flex-1 py-4">
-				{children}
-			</div>
-			<Footer />
-		</>
-	);
+	return <SiteShell>{children}</SiteShell>
 }

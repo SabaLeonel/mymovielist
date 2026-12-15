@@ -1,35 +1,58 @@
-import { Link } from "lucide-react";
-import { PiMicrosoftOutlookLogo } from "react-icons/pi";
-import { SiGmail } from "react-icons/si";
+import type { Metadata } from "next"
+import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+
+export const metadata: Metadata = { title: "Check your inbox" }
 
 export default function Page() {
 	return (
-		<div className="flex flex-col items-center">
-			<h1 className="mt-4 text-4xl font-semibold tracking-tight">
-				<span className="tracking-tight text-white">
-					mymovie<span className="text-primary">list</span>
-				</span>
+		<div className="animate-rise">
+			<p className="label-caps text-primary">03 — Check your inbox</p>
+			<h1 className="mt-3 text-4xl leading-none font-semibold tracking-[-0.04em]">
+				Link sent.
 			</h1>
-			<div className="mt-8 text-lg font-medium">Check your inbox</div>
-			<div className="mt-2 text-center text-base text-slate-400">{`We've sent you a magic login link.`}<br />
-				Please click the link to confirm your email.
-			</div>
-			<div data-orientation="horizontal" role="none" className="my-8 h-[0.5px] w-full shrink-0 bg-slate-800"></div>
-			<div className="flex gap-2 text-slate-400">
+			<p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+				We&apos;ve emailed you a magic sign-in link. Open it on this device to
+				continue.
+			</p>
 
-				<Link className="focus-visible:ring-ring hover:bg-accent hover:text-accent-foreground inline-flex h-8 items-center justify-center whitespace-nowrap rounded-md px-[14px] py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50" href="https://mail.google.com">
-					<SiGmail className="mr-2 size-4" />
-					Open Gmail
+			{process.env.NODE_ENV === "development" && process.env.EMAIL_SERVER ? (
+				<Button asChild className="mt-10 w-full">
+					<a href="http://localhost:8025" target="_blank" rel="noreferrer">
+						Open Mailpit inbox <ArrowUpRight />
+					</a>
+				</Button>
+			) : (
+				<div className="mt-10 grid grid-cols-2 gap-2">
+					<Button asChild variant="outline">
+						<a href="https://mail.google.com" target="_blank" rel="noreferrer">
+							Gmail <ArrowUpRight />
+						</a>
+					</Button>
+					<Button asChild variant="outline">
+						<a
+							href="https://outlook.live.com/mail"
+							target="_blank"
+							rel="noreferrer"
+						>
+							Outlook <ArrowUpRight />
+						</a>
+					</Button>
+				</div>
+			)}
+
+			<p className="mt-10 border-t border-rule pt-4 text-xs leading-relaxed text-muted-foreground">
+				Nothing arrived? Check your spam folder, or{" "}
+				<Link
+					href="/auth/sign-in"
+					className="text-foreground underline underline-offset-4 hover:text-primary"
+				>
+					try a different address
 				</Link>
-				<Link className="focus-visible:ring-ring hover:bg-accent hover:text-accent-foreground inline-flex h-8 items-center justify-center whitespace-nowrap rounded-md px-[14px] py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50" href="https://outlook.live.com/mail	">
-					<PiMicrosoftOutlookLogo className="mr-2 size-4" />
-					Open Outlook
-				</Link>
-			</div>
-			<div className="mt-8 text-center text-xs text-slate-400">{`Can't see the email? Please check your spam folder.`}<br />{`
-				Wrong email?`}
-				<a href="/auth/sign-in"><span className="text-blue-400 transition-colors hover:text-blue-300"> Please re-enter your address.</span></a>
-			</div>
+				.
+			</p>
 		</div>
-	);
+	)
 }

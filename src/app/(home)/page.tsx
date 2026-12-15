@@ -1,84 +1,90 @@
-import { HomeHero } from "@/components/home/home-hero";
-import { TrendCarousel } from "@/components/trend-carousel";
-import { tmdb } from "@/tmdb/api";
-import { Metadata } from "next";
+import type { Metadata } from "next"
 
+import { tmdb } from "@/tmdb/api"
+import { HomeHero } from "@/components/home/home-hero"
+import { TrendCarousel } from "@/components/trend-carousel"
+import { getForYou } from "@/server/library/for-you"
+import { currentUserId } from "@/server/library/session"
 
 export const metadata: Metadata = {
 	title: "Home",
 }
 
 export default async function Home() {
+	const userId = await currentUserId()
+	const [forYou, trending, nowPlaying, upcoming, topRated, people, discover] =
+		await Promise.all([
+			userId ? getForYou(userId) : null,
+			tmdb.trending.movie({ time: "day", page: "1" }),
+			tmdb.movie.lists({ region: "US", list: "now_playing", page: "1" }),
+			tmdb.movie.lists({ region: "US", list: "upcoming", page: "1" }),
+			tmdb.movie.lists({ region: "US", list: "top_rated", page: "1" }),
+			tmdb.trending.people({ time: "week", page: "1" }),
+			tmdb.discover.movies({
+				watch_region: "US",
+				page: "1",
+				sort_by: "vote_count.desc",
+			}),
+		])
 
-	const { results: alienResults } = await tmdb.search.multi({
-		query: "Alien: Romulus",
-		page: "1",
-		adult: false,
-	})
-
-	const alienRomulus = alienResults?.[0]
-
-
-	const { results: trending_movies } = await tmdb.trending.movie({
-		time: "day",
-		page: "1",
-	})
-
-	const { results: now_playing_movies } = await tmdb.movie.lists({
-		region: "US",
-		list: "now_playing",
-		page: "1",
-	})
-
-	const { results: upcoming_movies } = await tmdb.discover.movies({
-		watch_region: "US",
-		page: "1",
-		sort_by: "popularity.desc",
-		primary_release_year: "2025",
-	})
-
-	const { results: discover_movies } = await tmdb.discover.movies({
-		watch_region: "US",
-		page: "1",
-		sort_by: "vote_count.desc",
-	})
-
+	const [hero, ...rest] = trending.results ?? []
+	let n = 1
+	const next = () => ++n
 
 	return (
-		<section>
-			<div>
-				<div className="animate-fadeDown relative flex flex-col items-center justify-center space-y-4 py-10">
-					<h1 className="text-center text-4xl font-bold sm:text-6xl">mymovie<span className="text-primary">list</span></h1>
-					<p className="text-center">Made with Next.js, React and Tailwindcss</p>
-				</div>
-				<div className="animate-fadeUp container relative space-y-8">
-					<HomeHero movie={alienRomulus} label="Trending Now" />
-					<TrendCarousel
-						type="movie"
-						title="Trending Movies"
-						link="/trending/movie"
-						items={trending_movies}
-					/>
-					<TrendCarousel
-						type="movie"
-						title="In Theaters"
-						link="/movie/now-playing"
-						items={now_playing_movies}
-					/>
-					<TrendCarousel
-						type="movie"
-						title="Coming Soon to Theaters"
-						link="/movie/upcoming"
-						items={upcoming_movies}
-					/>
-					<TrendCarousel
-						type="movie"
-						title="More to Explore"
-						link="/movie/discover"
-						items={discover_movies}
-					/>
-				</div>
-			</div>
-		</section>
+		<>
+			<HomeHero movie={hero} />
+			{forYou && forYou.items.length > 0 && (
+				<TrendCarousel
+					index={next()}
+					type="movie"
+					title="For you"
+					description={`Because you loved ${forYou.because.join(", ")}`}
+					items={forYou.items}
+				/>
+			)}
+			<TrendCarousel
+				index={next()}
+				type="movie"
+				title="Trending"
+				link="/trending/movie"
+				items={rest}
+			/>
+			<TrendCarousel
+				index={next()}
+				type="movie"
+				title="In theaters"
+				link="/movie/now-playing"
+				items={nowPlaying.results}
+			/>
+			<TrendCarousel
+				index={next()}
+				type="movie"
+				title="Coming soon"
+				link="/movie/upcoming"
+				items={upcoming.results}
+			/>
+			<TrendCarousel
+				index={next()}
+				type="person"
+				title="People this week"
+				link="/trending/people"
+				items={people.results}
+			/>
+			<TrendCarousel
+				index={next()}
+				type="movie"
+				title="Top rated"
+				link="/movie/top-rated"
+				items={topRated.results}
+			/>
+			<TrendCarousel
+				index={next()}
+				type="movie"
+				title="Most voted"
+				link="/movie/discover?sort_by=vote_count.desc"
+				items={discover.results}
+			/>
+		</>
 	)
 }

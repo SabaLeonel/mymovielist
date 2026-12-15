@@ -1,48 +1,60 @@
 "use client"
 
-import { useSort } from "@/hooks"
-import { ArrowDownWideNarrow, ChevronDown, ChevronUp } from "lucide-react"
+import { ArrowDownWideNarrow, Check } from "lucide-react"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import { useSort } from "@/hooks"
+import { Button } from "@/components/ui/button"
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
 } from "@/components/ui/popover"
 
 interface DiscoverSortProps {
-  type: "movie" | "tv"
+	type: "movie" | "tv"
 }
 
 export const DiscoverSort: React.FC<DiscoverSortProps> = ({ type }) => {
-  const { options, getSort, setSort } = useSort(type)
+	const { options, getSort, setSort } = useSort(type)
+	const current = options.find((o) => o.value === getSort())
 
-  return (
-    <Popover>
-      <PopoverTrigger className={buttonVariants({ variant: "outline" })}>
-        <ArrowDownWideNarrow className="mr-2 size-4" /> Sort by
-      </PopoverTrigger>
+	return (
+		<Popover>
+			<PopoverTrigger asChild>
+				<Button variant="outline">
+					<ArrowDownWideNarrow /> {current ? current.label : "Sort"}
+				</Button>
+			</PopoverTrigger>
 
-      <PopoverContent align="end" className="flex flex-col gap-1 p-1">
-        {options.map((option) => (
-          <Button
-            key={option.value}
-            variant={getSort() === option.value ? "default" : "ghost"}
-            onClick={() => setSort(option.value)}
-            className="justify-between text-left font-normal"
-          >
-            <span className="flex items-center">
-              <option.icon className="mr-2 size-4" /> {option.label}
-            </span>
-
-            {option.value.includes("asc") ? (
-              <ChevronUp className="size-4" />
-            ) : (
-              <ChevronDown className="size-4" />
-            )}
-          </Button>
-        ))}
-      </PopoverContent>
-    </Popover>
-  )
+			<PopoverContent
+				align="end"
+				className="w-60 rounded-none border-rule p-0 shadow-none"
+			>
+				<ul>
+					{options.map((option) => {
+						const active = getSort() === option.value
+						return (
+							<li
+								key={option.value}
+								className="border-b border-border last:border-b-0"
+							>
+								<button
+									type="button"
+									onClick={() => setSort(option.value)}
+									className={cn(
+										"flex w-full items-center justify-between px-4 py-2.5 text-left text-sm hover:bg-accent",
+										active && "font-medium text-primary"
+									)}
+								>
+									{option.label}
+									{active && <Check className="size-4" />}
+								</button>
+							</li>
+						)
+					})}
+				</ul>
+			</PopoverContent>
+		</Popover>
+	)
 }

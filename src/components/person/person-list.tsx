@@ -1,50 +1,47 @@
-import { tmdb } from "@/tmdb/api"
-import { PersonListType } from "@/tmdb/api/types"
 import { notFound } from "next/navigation"
 
-import { ListPagination } from "@/components/list/list-pagination"
+import { tmdb } from "@/tmdb/api"
+import type { PersonListType } from "@/tmdb/api/types"
+import { ListGrid, pageLabel } from "@/components/list/list-grid"
+import { PageHeader } from "@/components/page-header"
 import { PersonCard } from "@/components/person/person-card"
 
 interface PersonListProps {
-  list: PersonListType
-  page: string
-  title?: string
-  description?: string
+	list: PersonListType
+	page: string
+	title?: string
+	description?: string
 }
 
-export const PersonList: React.FC<PersonListProps> = async ({
-  list,
-  page,
-  title,
-  description,
-}) => {
-  const {
-    results: people,
-    total_pages: totalPages,
-    page: currentPage,
-  } = await tmdb.person.list({
-    list,
-    page,
-  })
+export const PersonList = async ({
+	list,
+	page,
+	title,
+	description,
+}: PersonListProps) => {
+	const {
+		results: people,
+		total_pages: totalPages,
+		page: currentPage,
+	} = await tmdb.person.list({
+		list,
+		page,
+	})
 
-  if (!people?.length) {
-    return notFound()
-  }
+	if (!people?.length) notFound()
 
-  return (
-    <div className="container space-y-8">
-      <div className="md:mb-24 md:mt-12">
-        <h1 className="mb-2 text-2xl font-medium">{title}</h1>
-        <p className="text-muted-foreground max-w-3xl">{description}</p>
-      </div>
-
-      <div className="grid-list">
-        {people.map((movie) => (
-          <PersonCard key={movie.id} {...movie} />
-        ))}
-      </div>
-
-      <ListPagination currentPage={currentPage} totalPages={totalPages} />
-    </div>
-  )
+	return (
+		<>
+			<PageHeader
+				eyebrow={pageLabel("People", currentPage, totalPages)}
+				title={title}
+				description={description}
+			/>
+			<ListGrid currentPage={currentPage} totalPages={totalPages}>
+				{people.map((person) => (
+					<PersonCard key={person.id} {...person} />
+				))}
+			</ListGrid>
+		</>
+	)
 }

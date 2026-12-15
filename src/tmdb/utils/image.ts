@@ -8,43 +8,43 @@ export type LogoSize = keyof typeof imageSizes.logo
  * Object containing different sizes for TMDB images.
  */
 const imageSizes = {
-  backdrop: {
-    w300: "w300",
-    w780: "w780",
-    w1280: "w1280",
-    original: "original",
-  },
-  logo: {
-    w45: "w45",
-    w92: "w92",
-    w154: "w154",
-    w185: "w185",
-    w300: "w300",
-    w500: "w500",
-    original: "original",
-  },
-  poster: {
-    w92: "w92",
-    w154: "w154",
-    w185: "w185",
-    w342: "w342",
-    w500: "w500",
-    w780: "w780",
-    original: "original",
-  },
-  profile: {
-    w45: "w45",
-    w185: "w185",
-    h632: "h632",
-    original: "original",
-  },
-  still: {
-    w92: "w92",
-    w185: "w185",
-    w300: "w300",
-    original: "original",
-  },
-  original: "original",
+	backdrop: {
+		w300: "w300",
+		w780: "w780",
+		w1280: "w1280",
+		original: "original",
+	},
+	logo: {
+		w45: "w45",
+		w92: "w92",
+		w154: "w154",
+		w185: "w185",
+		w300: "w300",
+		w500: "w500",
+		original: "original",
+	},
+	poster: {
+		w92: "w92",
+		w154: "w154",
+		w185: "w185",
+		w342: "w342",
+		w500: "w500",
+		w780: "w780",
+		original: "original",
+	},
+	profile: {
+		w45: "w45",
+		w185: "w185",
+		h632: "h632",
+		original: "original",
+	},
+	still: {
+		w92: "w92",
+		w185: "w185",
+		w300: "w300",
+		original: "original",
+	},
+	original: "original",
 }
 
 /**
@@ -54,11 +54,11 @@ const imageSizes = {
  * @returns The URL of the image or a placeholder image URL if the path is invalid.
  */
 const url = (path: string, type: ImageSize = "original") => {
-  if (!path) {
-    console.error("Invalid image path provided.")
-    return "/placeholder.png"
-  }
-  return `https://image.tmdb.org/t/p/${type}/${path}`
+	if (!path) {
+		console.error("Invalid image path provided.")
+		return "/placeholder.png"
+	}
+	return `https://image.tmdb.org/t/p/${type}/${path}`
 }
 
 /**
@@ -68,7 +68,7 @@ const url = (path: string, type: ImageSize = "original") => {
  * @returns The URL of the poster image.
  */
 const poster = (path: string, size: PosterSize = "original") => {
-  return url(path, imageSizes.poster[size])
+	return url(path, imageSizes.poster[size])
 }
 
 /**
@@ -78,7 +78,7 @@ const poster = (path: string, size: PosterSize = "original") => {
  * @returns The URL of the backdrop image.
  */
 const backdrop = (path: string, size: BackdropSize = "original") => {
-  return url(path, imageSizes.backdrop[size])
+	return url(path, imageSizes.backdrop[size])
 }
 
 /**
@@ -88,7 +88,7 @@ const backdrop = (path: string, size: BackdropSize = "original") => {
  * @returns The URL of the profile image.
  */
 const profile = (path: string, size: ProfileSize = "original") => {
-  return url(path, imageSizes.profile[size])
+	return url(path, imageSizes.profile[size])
 }
 
 /**
@@ -98,16 +98,16 @@ const profile = (path: string, size: ProfileSize = "original") => {
  * @returns The URL of the logo image.
  */
 const logo = (path: string, size: LogoSize = "original") => {
-  return url(path, imageSizes.logo[size])
+	return url(path, imageSizes.logo[size])
 }
 
 /**
  * Object containing functions to generate URLs for different types of TMDB images.
  */
 export const tmdbImage = {
-  url,
-  poster,
-  backdrop,
-  profile,
-  logo,
+	url,
+	poster,
+	backdrop,
+	profile,
+	logo,
 }

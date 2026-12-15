@@ -13,8 +13,11 @@ export function getRandomItems<T>(array: T[], count: number = 1): T[] {
 	return array.slice(startIndex, startIndex + count)
 }
 
-export function getFilmItemsByTitle<T extends { title: string }>(array: T[], title: string): T | undefined {
-	return array.find(item => item.title === title);
+export function getFilmItemsByTitle<T extends { title: string }>(
+	array: T[],
+	title: string
+): T | undefined {
+	return array.find((item) => item.title === title)
 }
 
 export function getUniqueItems(list: any[]) {
@@ -116,8 +119,9 @@ export function filterDiscoverParams(
 	params: Record<string, string | string[] | undefined> = {}
 ): Record<string, string> {
 	return Object.fromEntries(
-		Object.entries(params).filter(([key, value]) =>
-			availableParams.includes(key) && typeof value === "string"
+		Object.entries(params).filter(
+			([key, value]) =>
+				availableParams.includes(key) && typeof value === "string"
 		)
 	) as Record<string, string>
 }

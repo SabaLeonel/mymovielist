@@ -1,43 +1,48 @@
-import { Genre } from "@/tmdb/models/commons"
-
+import type { Genre } from "@/tmdb/models/commons"
+import { cn } from "@/lib/utils"
 import { useMultiSelect } from "@/hooks/useMultiSelect"
-import { badgeVariants } from "@/components/ui/badge"
-import { Label } from "@/components/ui/label"
 
 interface DiscoverFilterGenreProps {
-  value: string
-  genres: Genre[]
-  onChange: (value: string) => void
+	value: string
+	genres: Genre[]
+	onChange: (value: string) => void
 }
 
 export const DiscoverFilterGenre: React.FC<DiscoverFilterGenreProps> = ({
-  value,
-  genres,
-  onChange,
+	value,
+	genres,
+	onChange,
 }) => {
-  const { selection, toggleSelection } = useMultiSelect({
-    value,
-    logic: "and",
-    onChange,
-  })
+	const { selection, toggleSelection } = useMultiSelect({
+		value,
+		logic: "and",
+		onChange,
+	})
 
-  return (
-    <div className="space-y-2">
-      <Label className="text-muted-foreground">Genres</Label>
-
-      <div className="flex flex-wrap gap-2">
-        {genres.map((genre) => (
-          <button
-            key={genre.id}
-            onClick={() => toggleSelection(genre.id)}
-            className={badgeVariants({
-              variant: selection.includes(genre.id) ? "default" : "secondary",
-            })}
-          >
-            {genre.name}
-          </button>
-        ))}
-      </div>
-    </div>
-  )
+	return (
+		<fieldset className="space-y-3">
+			<legend className="label-caps text-muted-foreground">Genres</legend>
+			<div className="flex flex-wrap gap-1.5">
+				{genres.map((genre) => {
+					const active = selection.includes(genre.id)
+					return (
+						<button
+							key={genre.id}
+							type="button"
+							aria-pressed={active}
+							onClick={() => toggleSelection(genre.id)}
+							className={cn(
+								"border px-3 py-1.5 text-sm transition-colors",
+								active
+									? "border-foreground bg-foreground text-background"
+									: "border-border hover:border-foreground"
+							)}
+						>
+							{genre.name}
+						</button>
+					)
+				})}
+			</div>
+		</fieldset>
+	)
 }

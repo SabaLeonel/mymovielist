@@ -1,33 +1,54 @@
-import "@/styles/globals.css";
-import { cn } from "@/lib/utils";
-import { Analytics } from '@vercel/analytics/next';
-import { GeistSans } from "geist/font/sans";
-import HolyLoader from "holy-loader";
-import { Providers } from "@/providers/providers";
-import { type Metadata } from "next";
+import "@/styles/globals.css"
+
+import type { Metadata, Viewport } from "next"
+import { Analytics } from "@vercel/analytics/next"
+import { GeistMono } from "geist/font/mono"
+import { GeistSans } from "geist/font/sans"
+import HolyLoader from "holy-loader"
+
+import { siteConfig } from "@/config"
+import { cn } from "@/lib/utils"
+import { Providers } from "@/providers/providers"
 
 export const metadata: Metadata = {
-	title: "My Movie List App",
-	description: "A simple movie list app",
+	title: {
+		default: "mymovielist",
+		template: "%s — mymovielist",
+	},
+	description: siteConfig.description,
 	icons: [{ rel: "icon", url: "/favicon.ico" }],
-};
+}
 
+export const viewport: Viewport = {
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#faf9f7" },
+		{ media: "(prefers-color-scheme: dark)", color: "#0f0f0f" },
+	],
+}
 
 export default function RootLayout({
 	children,
 }: Readonly<{ children: React.ReactNode }>) {
 	return (
 		<html lang="en" suppressHydrationWarning>
-			<head />
-			<body className={cn(
-				"min-h-screen font-sans antialiased",
-				GeistSans.variable)}>
+			<body
+				className={cn(
+					"min-h-screen font-sans antialiased",
+					GeistSans.variable,
+					GeistMono.variable
+				)}
+			>
 				<Providers>
-					<HolyLoader color="linear-gradient(to right, #ff0000, #FE2790" height="3px" speed={500} />
-					<div className="relative flex min-h-screen flex-col bg-[#150002]">{children}</div>
+					<HolyLoader
+						color="oklch(0.585 0.235 28)"
+						height="2px"
+						speed={400}
+						showSpinner={false}
+					/>
+					<div className="relative flex min-h-screen flex-col">{children}</div>
 					<Analytics />
 				</Providers>
 			</body>
-		</html >
-	);
+		</html>
+	)
 }

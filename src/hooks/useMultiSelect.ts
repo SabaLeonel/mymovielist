@@ -2,36 +2,35 @@ interface useMultiSelectProps {
 	value?: string
 	logic: "and" | "or"
 	onChange: (value: string) => void
-  }
-  
-  export const useMultiSelect = ({
+}
+
+export const useMultiSelect = ({
 	value,
 	logic,
 	onChange,
-  }: useMultiSelectProps) => {
+}: useMultiSelectProps) => {
 	const operator = logic === "and" ? "," : "|"
 	const selection = value ? value.split(operator).map(Number) : []
-  
+
 	const removeSelection = (id: number) => {
-	  return selection.filter((genre) => genre !== id).join(operator)
+		return selection.filter((genre) => genre !== id).join(operator)
 	}
-  
+
 	const addSelection = (id: number) => {
-	  return [...selection, id].join(operator)
+		return [...selection, id].join(operator)
 	}
-  
+
 	const clearSelection = () => {
-	  onChange("")
+		onChange("")
 	}
-  
+
 	const toggleSelection = (id: number) => {
-	  onChange(selection.includes(id) ? removeSelection(id) : addSelection(id))
+		onChange(selection.includes(id) ? removeSelection(id) : addSelection(id))
 	}
-  
+
 	return {
-	  selection,
-	  clearSelection,
-	  toggleSelection,
+		selection,
+		clearSelection,
+		toggleSelection,
 	}
-  }
-  
+}

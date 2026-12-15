@@ -7,10 +7,9 @@ export type Video = {
 	site: string
 	size: number
 	type: string
-  }
-  
-  export type GetVideosResponse = {
+}
+
+export type GetVideosResponse = {
 	id: number
 	results: Video[]
-  }
-  
+}

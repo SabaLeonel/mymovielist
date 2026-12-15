@@ -1,50 +1,21 @@
 "use client"
 
-import { useSearch } from "@/hooks"
-import { Search, XIcon } from "lucide-react"
+import { Search } from "lucide-react"
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Input, InputProps } from "@/components/ui/input"
+import { openCommandPalette } from "@/components/library/command-palette"
 
-interface SearchInputProps extends InputProps {
-  auto?: boolean
-}
-
-export const SearchInput: React.FC<SearchInputProps> = ({
-  auto = true,
-  value,
-  className,
-  onChange,
-  onKeyDown,
-  name = "q",
-  type = "text",
-  placeholder = "Search...",
-}) => {
-  const { term, handleChange, handleKeyDown, clearSearch } = useSearch(auto)
-
-  return (
-    <div className="relative flex items-center">
-      <Search className="text-muted-foreground absolute left-4 size-4" />
-      <Input
-        name={name}
-        type={type}
-        value={value ?? term}
-        onChange={onChange ?? handleChange}
-        onKeyDown={onKeyDown ?? handleKeyDown}
-        placeholder={placeholder}
-        className={cn("px-10 text-base", className)}
-      />
-      {(term || value) && (
-        <Button
-          size="icon"
-          variant="ghost"
-          className="absolute right-0"
-          onClick={clearSearch}
-        >
-          <XIcon className="size-3" />
-        </Button>
-      )}
-    </div>
-  )
-}
+/** Looks like a search field; opens the command palette (⌘K / “/”). */
+export const SearchInput = () => (
+	<button
+		type="button"
+		onClick={openCommandPalette}
+		className="relative flex h-10 min-w-0 flex-1 items-center gap-2 border-b px-2 text-left text-sm text-muted-foreground transition-colors hover:border-foreground hover:text-foreground md:max-w-64"
+		aria-label="Search films and people"
+	>
+		<Search className="size-4 shrink-0" />
+		<span className="truncate">Search films, people…</span>
+		<kbd className="ml-auto hidden shrink-0 border border-border px-1.5 font-mono text-[0.625rem] leading-4 sm:inline">
+			⌘K
+		</kbd>
+	</button>
+)

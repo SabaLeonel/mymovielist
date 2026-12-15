@@ -11,9 +11,9 @@ export type Cast = {
 	character: string
 	credit_id: string
 	order: number
-  }
-  
-  export type Crew = {
+}
+
+export type Crew = {
 	adult: boolean
 	gender: number
 	id: number
@@ -25,11 +25,10 @@ export type Cast = {
 	credit_id: string
 	department: string
 	job: string
-  }
-  
-  export type Credits = {
+}
+
+export type Credits = {
 	id: number
 	cast: Cast[]
 	crew: Crew[]
-  }
-  
+}

@@ -1,124 +1,91 @@
 "use client"
 
-import { AuthComponent } from "@/components/auth/auth-component"
-import { Icons } from "@/components/icons"
-import {
-	Accordion,
-	AccordionContent,
-	AccordionItem,
-	AccordionTrigger,
-} from "@/components/ui/accordion"
-import { Button, buttonVariants } from "@/components/ui/button"
-import {
-	Drawer,
-	DrawerContent,
-	DrawerFooter,
-	DrawerHeader,
-	DrawerTitle,
-	DrawerTrigger,
-} from "@/components/ui/drawer"
-import { Separator } from "@/components/ui/separator"
-import { NavItem, navigation, siteConfig } from "@/config"
-import { useDialog } from "@/hooks"
-import { cn } from "@/lib/utils"
-import { Bug, MenuIcon } from "lucide-react"
 import Link from "next/link"
+import { MenuIcon } from "lucide-react"
 
-export const MobileNav = () => {
-	const [open, setOpen] = useDialog();
+import { libraryNav, navigation, siteConfig } from "@/config"
+import { pad } from "@/lib/utils"
+import { useDialog } from "@/hooks"
+import { Button } from "@/components/ui/button"
+import {
+	Sheet,
+	SheetContent,
+	SheetDescription,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
+} from "@/components/ui/sheet"
+import { AuthComponent } from "@/components/auth/auth-component"
+import { Wordmark } from "@/components/brand/wordmark"
 
+export const MobileNav = ({ signedIn }: { signedIn: boolean }) => {
+	const [open, setOpen] = useDialog()
 
 	return (
-		<Drawer open={open} onOpenChange={setOpen} shouldScaleBackground={false}>
-			<DrawerTrigger asChild>
-				<Button size="icon" variant="outline">
-					<MenuIcon className="size-4" />
+		<Sheet open={open} onOpenChange={setOpen}>
+			<SheetTrigger asChild>
+				<Button size="icon" variant="ghost" aria-label="Open menu">
+					<MenuIcon />
 				</Button>
-			</DrawerTrigger>
+			</SheetTrigger>
 
-			<DrawerContent>
-				<DrawerHeader>
-					<DrawerTitle>Menu</DrawerTitle>
-				</DrawerHeader>
-
-				<Accordion type="multiple" className="px-2">
-					{navigation.items.map((item) =>
-						item.items ? (
-							<MultipleMenuItem key={item.title} {...item} />
-						) : (
-							<MenuItem key={item.title} {...item} />
-						)
-					)
-					}
-				</Accordion>
-
-				<Separator className="mt-4" />
-
-				<DrawerFooter>
-					<AuthComponent />
-					<nav className="flex gap-2">
-
-						<Link
-							href={siteConfig.links.github}
-							className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
-							target="_blank"
-							rel="noreferrer"
-						>
-							<Icons.Github className="mr-2 size-4 fill-current" />
-							<span>Source code</span>
-						</Link>
-
-						<Link
-							href={siteConfig.links.github + "/issues"}
-							className={cn(buttonVariants({ variant: "outline" }), "flex-1")}
-
-						>
-							<Bug className="mr-2 inline size-4 align-middle" />
-							Submit a bug
-						</Link>
-					</nav>
-				</DrawerFooter>
-			</DrawerContent>
-		</Drawer>
-	)
-}
-
-const MenuItem = ({ title, href, icon: Icon }: NavItem) => {
-	return (
-		<Link
-			href={href}
-			className={cn(
-				buttonVariants({ variant: "ghost" }),
-				"w-full justify-between hover:no-underline"
-			)}
-		>
-			<div className={cn("flex items-center justify-start")}>
-				<Icon className="mr-2 size-4" />
-				{title}
-			</div>
-		</Link>
-	)
-}
-
-const MultipleMenuItem = ({ title, items, icon: Icon }: NavItem) => {
-	return (
-		<AccordionItem className="border-b-0" value={title}>
-			<AccordionTrigger
-				className={cn(
-					buttonVariants({ variant: "ghost" }),
-					"w-full justify-between hover:no-underline"
-				)}
+			<SheetContent
+				side="right"
+				className="w-full gap-0 overflow-y-auto border-rule sm:max-w-sm"
 			>
-				<div className={cn("flex items-center justify-start")}>
-					<Icon className="mr-2 size-4" />
-					{title}
+				<SheetHeader className="border-b border-rule px-6 py-5">
+					<SheetTitle asChild>
+						<Link href="/">
+							<Wordmark />
+						</Link>
+					</SheetTitle>
+					<SheetDescription className="sr-only">
+						Site navigation
+					</SheetDescription>
+				</SheetHeader>
+
+				<nav className="flex-1 px-6">
+					{[
+						...(signedIn ? [libraryNav] : []),
+						...navigation.items.slice(1),
+					].map((section) => (
+						<div key={section.title} className="border-b border-border py-6">
+							<p className="mb-3 label-caps text-muted-foreground">
+								{section.title}
+							</p>
+							<ul className="space-y-1">
+								{section.items?.map((item, index) => (
+									<li key={item.href}>
+										<Link
+											href={item.href}
+											className="group flex items-baseline gap-3 py-1.5 text-2xl font-medium tracking-tight"
+										>
+											<span className="label-caps text-muted-foreground group-hover:text-primary">
+												{pad(index + 1)}
+											</span>
+											<span className="transition-colors group-hover:text-primary">
+												{item.title}
+											</span>
+										</Link>
+									</li>
+								))}
+							</ul>
+						</div>
+					))}
+				</nav>
+
+				<div className="space-y-3 px-6 py-6">
+					<AuthComponent />
+					<Link
+						href={siteConfig.links.github}
+						target="_blank"
+						rel="noreferrer"
+						className="block label-caps text-muted-foreground hover:text-foreground"
+					>
+						Source on GitHub ↗
+					</Link>
 				</div>
-			</AccordionTrigger>
-			<AccordionContent className="pl-4">
-				{items?.map((item) => (
-					<MenuItem key={item.title} {...item} />
-				))}
-			</AccordionContent>
-		</AccordionItem>
+			</SheetContent>
+		</Sheet>
 	)
 }

@@ -1,51 +1,49 @@
-"use client";
+"use client"
 
-import { Button } from "@/components/ui/button";
-import { FaGoogle } from "react-icons/fa";
-import { Loader } from 'lucide-react';
-import { Si42 } from "react-icons/si";
-import { useState } from "react";
+import { useState } from "react"
+import { Loader2 } from "lucide-react"
+import { FaGoogle } from "react-icons/fa"
+import { Si42 } from "react-icons/si"
 
+import { Button } from "@/components/ui/button"
 
-interface Props {
-	disable: boolean;
-	onSignIn: (provider: "google" | "42-school") => void;
+type Provider = "google" | "42-school"
+
+interface SocialProps {
+	disable: boolean
+	onSignIn: (provider: Provider) => void
 }
 
-export const Social: React.FC<Props> = ({ disable, onSignIn }) => {
-	const [clickedProvider, setClickedProvider] = useState<"google" | "42-school" | null>(null);
+const providers: { id: Provider; label: string; icon: React.ReactNode }[] = [
+	{ id: "google", label: "Continue with Google", icon: <FaGoogle /> },
+	{ id: "42-school", label: "Continue with 42", icon: <Si42 /> },
+]
 
-	const handleSignIn = (provider: "google" | "42-school") => {
-		setClickedProvider(provider);
-		onSignIn(provider);
-	};
-
-	const OauthButton: React.FC<{ provider: "google" | "42-school"; className: string; icon: JSX.Element; text: string }> = ({ provider, className, icon, text }) => (
-		<Button
-			disabled={disable}
-			onClick={() => handleSignIn(provider)}
-			className={className}>
-			{clickedProvider === provider && disable && <Loader className="animate-spin" />}
-			{icon}
-			{text}
-		</Button>
-	);
-
+export const Social: React.FC<SocialProps> = ({ disable, onSignIn }) => {
+	const [clicked, setClicked] = useState<Provider | null>(null)
 
 	return (
-		<div className="flex w-full flex-col items-center gap-2">
-			<OauthButton
-				provider="42-school"
-				className="h-12 w-full rounded-lg bg-[#00BABC] text-base hover:bg-[#00BABC]/80"
-				icon={<Si42 className="size-5" />}
-				text="Continue with 42"
-			/>
-			<OauthButton
-				provider="google"
-				className="h-12 w-full rounded-lg bg-[#272727] text-base hover:bg-[#3f3f3f]"
-				icon={<FaGoogle className="size-5" />}
-				text="Continue with Google"
-			/>
+		<div className="grid w-full gap-2">
+			{providers.map((p) => (
+				<Button
+					key={p.id}
+					variant="outline"
+					size="lg"
+					disabled={disable}
+					className="w-full justify-start"
+					onClick={() => {
+						setClicked(p.id)
+						onSignIn(p.id)
+					}}
+				>
+					{clicked === p.id && disable ? (
+						<Loader2 className="animate-spin" />
+					) : (
+						p.icon
+					)}
+					{p.label}
+				</Button>
+			))}
 		</div>
-	);
-};
+	)
+}

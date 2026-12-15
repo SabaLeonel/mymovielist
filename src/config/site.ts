@@ -8,7 +8,7 @@ import {
 	StarIcon,
 	TelescopeIcon,
 	TrendingUpIcon,
-	User
+	User,
 } from "lucide-react"
 
 import { pages } from "@/config/pages"
@@ -91,10 +91,9 @@ const movies = {
 	],
 }
 
-
 const people = {
-	title: "Actors",
-	href: "/people",
+	title: "People",
+	href: "/person",
 	icon: User,
 	description: pages.people.root.description,
 	items: [
@@ -128,12 +127,50 @@ const trending = {
 	],
 }
 
+const library = {
+	title: "You",
+	href: "/library",
+	icon: User,
+	description: "Your films, diary and lists.",
+	items: [
+		{
+			title: "Diary",
+			href: "/diary",
+			icon: CalendarIcon,
+			description: "Every film you've logged, by date.",
+		},
+		{
+			title: "Watchlist",
+			href: "/watchlist",
+			icon: PlayIcon,
+			description:
+				"Films to watch — filter by your streaming services, or let us pick.",
+		},
+		{
+			title: "Lists",
+			href: "/lists",
+			icon: StarIcon,
+			description: "Ranked and unranked collections you curate.",
+		},
+		{
+			title: "Profile & stats",
+			href: "/profile",
+			icon: TrendingUpIcon,
+			description: "Favourites, ratings, hours watched and your year in film.",
+		},
+	],
+}
+
+export const libraryNav = library as NavItem
+
 export const navigation = {
-	items: [home, movies,] as NavItem[],
+	items: [home, movies, trending, people] as NavItem[],
 }
 
 export const availableParams = [
 	"with_genres",
+	"with_companies",
+	"with_keywords",
 	"primary_release_date.gte",
 	"primary_release_date.lte",
 	"first_air_date.gte",

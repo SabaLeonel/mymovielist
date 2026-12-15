@@ -6,9 +6,9 @@ import { GenreResponse } from "@/tmdb/api/types"
  * @returns A promise that resolves to the genre response.
  */
 const movie = () =>
-  api.fetcher<GenreResponse>({
-    endpoint: "genre/movie/list",
-  })
+	api.fetcher<GenreResponse>({
+		endpoint: "genre/movie/list",
+	})
 
 /**
  * Fetches the list of tv show genres from the TMDB API.
@@ -16,5 +16,5 @@ const movie = () =>
  */
 
 export const genres = {
-  movie,
+	movie,
 }

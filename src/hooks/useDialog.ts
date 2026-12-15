@@ -1,15 +1,18 @@
 "use client"
 
+import { useState } from "react"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
 
+/** Open/close state that resets whenever the route changes. */
 export const useDialog = () => {
-  const [open, setOpen] = useState(false)
-  const pathanme = usePathname()
+	const pathname = usePathname()
+	const [open, setOpen] = useState(false)
+	const [lastPath, setLastPath] = useState(pathname)
 
-  useEffect(() => {
-    setOpen(false)
-  }, [pathanme])
+	if (lastPath !== pathname) {
+		setLastPath(pathname)
+		setOpen(false)
+	}
 
-  return [open, setOpen] as const
+	return [open, setOpen] as const
 }

@@ -4,16 +4,16 @@ import {
 	ProductionCountry,
 	SpokenLanguage,
 	WithMediaType,
-  } from "@/tmdb/models/commons"
-  
-  export type BelongsToCollection = {
+} from "@/tmdb/models/commons"
+
+export type BelongsToCollection = {
 	id: number
 	name: string
 	poster_path: string
 	backdrop_path: string
-  }
-  
-  export type MovieDetails = {
+}
+
+export type MovieDetails = {
 	adult: boolean
 	backdrop_path: string
 	belongs_to_collection?: BelongsToCollection
@@ -39,9 +39,9 @@ import {
 	video: boolean
 	vote_average: number
 	vote_count: number
-  }
-  
-  export type Movie = {
+}
+
+export type Movie = {
 	id: number
 	poster_path: string
 	adult: boolean
@@ -56,7 +56,6 @@ import {
 	vote_count: number
 	video: boolean
 	vote_average: number
-  }
-  
-  export type MovieWithMediaType = WithMediaType<Movie, "movie">
-  
+}
+
+export type MovieWithMediaType = WithMediaType<Movie, "movie">

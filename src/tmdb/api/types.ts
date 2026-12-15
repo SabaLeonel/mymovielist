@@ -10,30 +10,30 @@ export * from "@/tmdb/api/genres/types"
 //export * from "@/tmdb/api/tv/types"
 
 export type ListResponse<T> = {
-  page: number
-  results: T[]
-  total_pages: number
-  total_results: number
+	page: number
+	results: T[]
+	total_pages: number
+	total_results: number
 }
 
 export type WithImages = {
-  images: {
-    posters: Image[]
-    backdrops: Image[]
-    logos: Image[]
-    profiles: Image[]
-  }
+	images: {
+		posters: Image[]
+		backdrops: Image[]
+		logos: Image[]
+		profiles: Image[]
+	}
 }
 
 export type WithVideos = {
-  videos: {
-    results: Video[]
-  }
+	videos: {
+		results: Video[]
+	}
 }
 
 export type WithCredits = {
-  credits: {
-    cast: Cast[]
-    crew: Crew[]
-  }
+	credits: {
+		cast: Cast[]
+		crew: Crew[]
+	}
 }

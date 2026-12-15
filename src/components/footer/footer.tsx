@@ -1,72 +1,79 @@
-import { navigation, siteConfig } from "@/config";
-import Link from 'next/link';
-import { Icons } from "../icons";
+import Link from "next/link"
 
-const LINKS = [
-    {
-        title: "Product",
-        items: ["Overview", "Features", "Solutions", "Tutorials"],
-    },
-    {
-        title: "Company",
-        items: ["About us", "Careers", "Press", "News"],
-    },
-    {
-        title: "Resource",
-        items: ["Blog", "Newsletter", "Events", "Help center"],
-    },
-];
-
-const currentYear = new Date().getFullYear();
+import { navigation, siteConfig } from "@/config"
+import { Wordmark } from "@/components/brand/wordmark"
+import { Icons } from "@/components/icons"
 
 export function Footer() {
-    return (
-        <footer className="bg-background relative mt-12 w-full border-t pt-12">
-            <div className="mx-auto w-full max-w-7xl px-8">
-                <div className="grid grid-cols-1 justify-between gap-4 md:grid-cols-2">
-                    <Link href="/" className="mb-6">
-                        <h1 className="text-xl font-bold">
-                            <span className="sr-only">MyMovieList</span>
-                            <span className="cursor-pointer tracking-tight dark:text-white">
-                                mymovie<span className="text-primary">list</span>
-                            </span>
-                        </h1>
-                    </Link>
-                    <div className="grid grid-cols-3 justify-between gap-4">
-                        {navigation.items.slice(1, navigation.items.length).map((item) => (
-                            <ul className="flex-1" key={item.title}>
-                                <h3 className="text-muted-foreground font-bold  lg:text-lg">{item.title}</h3>
-                                {item.items?.map((subitem) => (
-                                    <li className="hover:text-primary mb-2 text-sm transition-colors" key={subitem.href}>
-                                        <Link
-                                            href={subitem.href}
-                                            prefetch={false}
-                                            className="py-1.5 font-normal"
-                                        >
-                                            {subitem.title}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        ))}
-                    </div>
-                </div>
-                <div className="border-blue-gray-50 mt-12 flex w-full flex-col items-center justify-center border-t py-4 md:flex-row md:justify-between">
-                    <p className="text-muted-foreground mb-4 text-center font-normal md:mb-0">
-                        &copy; {currentYear} <Link href="https://quezada.ch" target="_blank" className="hover:text-primary text-white">Leonel Saba Quezada</Link>. All
-                        Rights Reserved.
-                    </p>
-                    <div className="text-blue-gray-900 flex gap-4 sm:justify-center">
-        
-                        <Link href={siteConfig.links.tmdb} target="_blank" className="opacity-80 transition-opacity hover:opacity-100">
-                            <Icons.Tmdb className="size-6 fill-current" />
-                        </Link>
-                        <Link href={siteConfig.links.github} target="_blank" className="opacity-80 transition-opacity hover:opacity-100">
-                            <Icons.Github className="size-6 fill-current" />
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        </footer>
-    );
+	const year = new Date().getFullYear()
+
+	return (
+		<footer className="mt-24 border-t border-rule">
+			<div className="container grid grid-cols-12 gap-x-5 gap-y-10 py-14">
+				<div className="col-span-12 space-y-4 md:col-span-6 lg:col-span-5">
+					<Link href="/">
+						<Wordmark />
+					</Link>
+					<p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+						{siteConfig.description}
+					</p>
+				</div>
+
+				{navigation.items.slice(1).map((section) => (
+					<div
+						key={section.title}
+						className="col-span-6 sm:col-span-4 md:col-span-2 lg:col-span-2"
+					>
+						<h3 className="mb-4 label-caps text-muted-foreground">
+							{section.title}
+						</h3>
+						<ul className="space-y-2">
+							{section.items?.map((item) => (
+								<li key={item.href}>
+									<Link
+										href={item.href}
+										prefetch={false}
+										className="text-sm transition-colors hover:text-primary"
+									>
+										{item.title}
+									</Link>
+								</li>
+							))}
+						</ul>
+					</div>
+				))}
+			</div>
+
+			<div className="border-t border-border">
+				<div className="container flex flex-col gap-3 py-5 label-caps text-muted-foreground md:flex-row md:items-center md:justify-between">
+					<p>
+						© {year}{" "}
+						<Link
+							href={siteConfig.author.web}
+							target="_blank"
+							className="text-foreground hover:text-primary"
+						>
+							{siteConfig.author.name}
+						</Link>
+					</p>
+					<div className="flex items-center gap-5">
+						<Link
+							href={siteConfig.links.tmdb}
+							target="_blank"
+							className="flex items-center gap-2 hover:text-foreground"
+						>
+							<Icons.Tmdb className="size-4 fill-current" /> Data by TMDB
+						</Link>
+						<Link
+							href={siteConfig.links.github}
+							target="_blank"
+							className="flex items-center gap-2 hover:text-foreground"
+						>
+							<Icons.Github className="size-4 fill-current" /> GitHub
+						</Link>
+					</div>
+				</div>
+			</div>
+		</footer>
+	)
 }

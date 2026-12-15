@@ -1,92 +1,168 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-@layer base {
-  :root {
-    --background: 0 0% 6%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 348 100% 50%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem
-  }
-  .dark {
-    --background: 0 0% 6%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 348 100% 50%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%
-  }
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Swiss / International Typographic Style
+ * - Neutral paper + ink, one signal red
+ * - Square corners, hairline rules, strict grid
+ */
+:root {
+	--radius: 0rem;
+	--background: oklch(0.985 0.002 90);
+	--foreground: oklch(0.16 0 0);
+	--card: oklch(0.985 0.002 90);
+	--card-foreground: oklch(0.16 0 0);
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.16 0 0);
+	--primary: oklch(0.585 0.235 28);
+	--primary-foreground: oklch(0.99 0 0);
+	--secondary: oklch(0.94 0.003 90);
+	--secondary-foreground: oklch(0.16 0 0);
+	--muted: oklch(0.94 0.003 90);
+	--muted-foreground: oklch(0.47 0 0);
+	--accent: oklch(0.94 0.003 90);
+	--accent-foreground: oklch(0.16 0 0);
+	--destructive: oklch(0.585 0.235 28);
+	--border: oklch(0.16 0 0 / 14%);
+	--input: oklch(0.16 0 0 / 22%);
+	--ring: oklch(0.16 0 0);
+	--rule: oklch(0.16 0 0);
 }
+
+.dark {
+	--background: oklch(0.145 0 0);
+	--foreground: oklch(0.96 0.002 90);
+	--card: oklch(0.145 0 0);
+	--card-foreground: oklch(0.96 0.002 90);
+	--popover: oklch(0.19 0 0);
+	--popover-foreground: oklch(0.96 0.002 90);
+	--primary: oklch(0.63 0.23 28);
+	--primary-foreground: oklch(0.99 0 0);
+	--secondary: oklch(0.21 0 0);
+	--secondary-foreground: oklch(0.96 0.002 90);
+	--muted: oklch(0.21 0 0);
+	--muted-foreground: oklch(0.68 0 0);
+	--accent: oklch(0.21 0 0);
+	--accent-foreground: oklch(0.96 0.002 90);
+	--destructive: oklch(0.63 0.23 28);
+	--border: oklch(1 0 0 / 14%);
+	--input: oklch(1 0 0 / 22%);
+	--ring: oklch(0.96 0.002 90);
+	--rule: oklch(0.96 0.002 90);
+}
+
+@theme inline {
+	--font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+	--font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-rule: var(--rule);
+
+	--radius-sm: var(--radius);
+	--radius-md: var(--radius);
+	--radius-lg: var(--radius);
+	--radius-xl: var(--radius);
+
+	--aspect-poster: 2 / 3;
+
+	--animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+}
+
+@utility container {
+	margin-inline: auto;
+	width: 100%;
+	max-width: 96rem;
+	padding-inline: 1.25rem;
+	@media (width >= 48rem) {
+		padding-inline: 2rem;
+	}
+	@media (width >= 80rem) {
+		padding-inline: 3rem;
+	}
+}
+
+/* Swiss label: small, uppercase, tracked, monospaced numerals */
+@utility label-caps {
+	font-family: var(--font-mono);
+	font-size: 0.6875rem;
+	line-height: 1rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+@utility grid-list {
+	display: grid;
+	column-gap: 1.25rem;
+	row-gap: 2.5rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	@media (width >= 40rem) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	@media (width >= 64rem) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	@media (width >= 80rem) {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+	@media (width >= 96rem) {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+}
+
+@utility scrollbar-hidden {
+	scrollbar-width: none;
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
 @layer base {
 	* {
-	  @apply border-border;
+		@apply border-border outline-ring/50;
+	}
+	html {
+		font-feature-settings:
+			"ss01" 1,
+			"cv11" 1;
+		text-rendering: optimizeLegibility;
 	}
 	body {
-	  @apply bg-background text-foreground;
+		@apply bg-background text-foreground antialiased;
 	}
-	.grid-list {
-	  @apply grid gap-4 grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] md:grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))];
+	::selection {
+		@apply bg-primary text-primary-foreground;
 	}
-	.h-hero {
-	  @apply h-[60vh] min-h-[560px];
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
 	}
-	.scrollbar-hidden {
-	  scrollbar-width: none;
-	  -ms-overflow-style: none;
-	}
-  
-	.scrollbar-hidden::-webkit-scrollbar {
-	  display: none;
-	}
-  }
-  
-  @layer components {
-	.overlay {
-	  @apply absolute inset-0 rounded-3xl flex items-end bg-gradient-to-tr from-background/95;
-	}
-
-
-	.empty-box {
-	  @apply flex h-32 items-center justify-center rounded-lg border border-dashed text-muted-foreground;
-	}
-  }
-  
+}

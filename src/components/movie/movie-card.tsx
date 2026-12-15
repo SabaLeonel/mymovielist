@@ -1,37 +1,28 @@
-import { Movie } from "@/tmdb/models"
-import { format } from "@/tmdb/utils"
-import Link from "next/link"
-import React from "react"
+import type { Movie } from "@/tmdb/models"
 
-import { MediaCard } from "@/components/media/media-card"
-import { MediaPoster } from "@/components/media/media-poster"
-import { MediaRating } from "@/components/media/media-rating"
-import { formatValue } from "@/lib/utils"
+import { MediaTile } from "@/components/media/media-tile"
 
-export const MovieCard: React.FC<Movie> = ({
-  id,
-  poster_path,
-  title,
-  vote_average,
-  vote_count,
-  release_date,
+export const MovieCard: React.FC<Movie & { priority?: boolean }> = ({
+	id,
+	poster_path,
+	title,
+	vote_average,
+	vote_count,
+	release_date,
+	priority,
 }) => {
-  return (
-    <Link href={`/movie/${id}`} key={id} prefetch={false}>
-      <MediaCard.Root>
-        <MediaPoster image={poster_path} alt={title} />
-        <MediaCard.Content>
-          <MediaRating
-            average={vote_average}
-            count={vote_count}
-            className="mb-2"
-          />
-          <MediaCard.Title>{title}</MediaCard.Title>
-          <MediaCard.Excerpt>
-            {formatValue(release_date, format.date)}
-          </MediaCard.Excerpt>
-        </MediaCard.Content>
-      </MediaCard.Root>
-    </Link>
-  )
+	const year = release_date ? new Date(release_date).getFullYear() : undefined
+
+	return (
+		<MediaTile
+			href={`/movie/${id}`}
+			image={poster_path}
+			title={title}
+			rating={vote_average}
+			votes={vote_count}
+			meta={year ?? "TBA"}
+			priority={priority}
+			film={{ id, title }}
+		/>
+	)
 }

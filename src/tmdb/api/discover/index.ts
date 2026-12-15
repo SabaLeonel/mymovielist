@@ -1,8 +1,5 @@
 import { api } from "@/tmdb/api/api"
-import {
-	DiscoverMovieRequestParams,
-	ListResponse,
-} from "@/tmdb/api/types"
+import { DiscoverMovieRequestParams, ListResponse } from "@/tmdb/api/types"
 import { Movie, MovieWithMediaType } from "@/tmdb/models"
 
 /**
