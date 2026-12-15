@@ -62,6 +62,7 @@ export function UserMenu({ name, email, image }: UserMenuProps) {
 				<nav className="border-b border-border py-1">
 					{[
 						["Profile & stats", "/profile"],
+						["Year in review", "/recap"],
 						["Diary", "/diary"],
 						["Watchlist", "/watchlist"],
 						["Lists", "/lists"],

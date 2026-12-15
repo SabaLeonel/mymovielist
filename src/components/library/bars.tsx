@@ -18,9 +18,9 @@ export function Columns({
 				aria-label={label}
 				className="flex h-32 items-end gap-[2px] border-b border-foreground/40"
 			>
-				{data.map((d) => (
+				{data.map((d, i) => (
 					<div
-						key={d.label}
+						key={i}
 						className="group relative flex h-full flex-1 items-end"
 						title={d.tip ?? `${d.label}: ${d.value}`}
 					>
@@ -38,9 +38,9 @@ export function Columns({
 				))}
 			</div>
 			<div className="flex gap-[2px]">
-				{data.map((d) => (
+				{data.map((d, i) => (
 					<span
-						key={d.label}
+						key={i}
 						className="flex-1 text-center label-caps text-[0.625rem] text-muted-foreground"
 					>
 						{d.label}

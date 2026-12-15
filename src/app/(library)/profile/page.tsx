@@ -3,7 +3,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { Heart } from "lucide-react"
 
-import { pad } from "@/lib/utils"
 import {
 	getDiary,
 	getFavorites,
@@ -15,6 +14,7 @@ import {
 import { requireUserId } from "@/server/library/session"
 import { Columns, RankBars } from "@/components/library/bars"
 import { FavoritesEditor } from "@/components/library/favorites-editor"
+import { Section } from "@/components/library/section"
 import { StarRating } from "@/components/library/star-rating"
 import { tmdbImage } from "@/tmdb/utils"
 
@@ -41,31 +41,6 @@ function top(counts: Map<string, number>, n: number) {
 		.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 		.slice(0, n)
 		.map(([label, value]) => ({ label, value }))
-}
-
-function Section({
-	index,
-	title,
-	aside,
-	children,
-}: {
-	index: number
-	title: string
-	aside?: React.ReactNode
-	children: React.ReactNode
-}) {
-	return (
-		<section className="grid grid-cols-12 gap-x-5 gap-y-6 border-t border-rule pt-6">
-			<header className="col-span-12 md:col-span-3">
-				<p className="label-caps text-primary tabular-nums">{pad(index)}</p>
-				<h2 className="mt-1 text-xl font-semibold tracking-tight">{title}</h2>
-				{aside && (
-					<div className="mt-1 text-sm text-muted-foreground">{aside}</div>
-				)}
-			</header>
-			<div className="col-span-12 md:col-span-9">{children}</div>
-		</section>
-	)
 }
 
 export default async function ProfilePage() {
@@ -207,6 +182,13 @@ export default async function ProfilePage() {
 								className="underline underline-offset-4"
 							>
 								open diary
+							</Link>{" "}
+							·{" "}
+							<Link
+								href={`/recap/${year}`}
+								className="text-primary underline underline-offset-4"
+							>
+								your year in review
 							</Link>
 						</>
 					}
