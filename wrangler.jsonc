@@ -3,6 +3,8 @@
   "main": ".open-next/worker.js",
   "name": "mymovielist",
   "compatibility_date": "2025-09-27",
+  // Don't inject esbuild's __name helper: it breaks inline scripts such as the theme script.
+  "keep_names": false,
   "compatibility_flags": [
     "nodejs_compat"
   ],

@@ -1,7 +1,6 @@
 import "@/styles/globals.css"
 
 import type { Metadata, Viewport } from "next"
-import { Analytics } from "@vercel/analytics/next"
 import { GeistMono } from "geist/font/mono"
 import { GeistSans } from "geist/font/sans"
 import HolyLoader from "holy-loader"
@@ -46,7 +45,6 @@ export default function RootLayout({
 						showSpinner={false}
 					/>
 					<div className="relative flex min-h-screen flex-col">{children}</div>
-					<Analytics />
 				</Providers>
 			</body>
 		</html>
